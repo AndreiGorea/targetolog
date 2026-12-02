@@ -439,6 +439,7 @@ function profileView() {
   h += `<div class="sec">Examene</div><div class="list">${ex.length ? ex.map(([k, v]) => `<div class="row"><div class="ic" style="background:${v[0] >= Math.ceil(PASS * v[1]) ? 'var(--green)' : 'var(--label3)'}">${ico(k === 'final' ? 'grad' : 'trophy', 18)}</div><div class="tx"><b>${k === 'final' ? 'Examenul final' : 'Săptămâna ' + k}</b></div><div class="rt">${v[0]}/${v[1]}</div></div>`).join('') : '<div class="empty">Încă niciun examen dat</div>'}</div>`;
   h += `<div class="sec">Obiectiv zilnic</div><div class="card" style="padding:12px"><div class="seg">${[20, 30, 50, 80].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}">${g} XP</button>`).join('')}</div><div class="note" style="text-align:center">O lecție completă ≈ 60–80 XP</div></div>`;
   h += `<div class="sec">Date</div><div class="list">
+    ${ver('8.0') && tg.addToHomeScreen ? `<button class="row" data-act="home"><div class="ic" style="background:var(--green)">${ico('star', 18)}</div><div class="tx"><b>Adaugă pe ecranul principal</b><small id="homest">${window.__homeSt === 'added' ? 'Deja adăugată ✓' : 'Deschizi aplicația direct, ca pe oricare alta'}</small></div><span class="chev">${ico('chev', 16)}</span></button>` : ''}
     <button class="row" data-act="caiet"><div class="ic" style="background:var(--blue)">${ico('doc', 18)}</div><div class="tx"><b>Caietul de lucru</b><small>${Object.keys(S.notes).length} notițe · copiază sau exportă</small></div><span class="chev">${ico('chev', 16)}</span></button>
     <button class="row" data-act="reset"><div class="ic" style="background:var(--red)">${ico('trash', 18)}</div><div class="tx"><b style="color:var(--red)">Resetează progresul</b></div></button></div>`;
   h += `<div class="note" style="text-align:center;margin-top:18px">${inTG ? (cloud ? 'Progresul se salvează în contul tău Telegram' : 'Progresul se salvează pe acest dispozitiv') : 'Mod previzualizare — progresul se salvează în browser'}</div>`;
@@ -695,6 +696,7 @@ document.addEventListener('click', async e => {
   if (act === 'review') { closeSheet(); if (R) { R = null; $('player').classList.remove('on'); } return startReview(); }
   if (act === 'cards') return startCards();
   if (act === 'sheetclose') return closeSheet();
+  if (act === 'home') { hap('light'); try { tg.addToHomeScreen(); } catch (e) { toast('Folosește meniul ⋯ din colțul aplicației → Adaugă pe ecranul principal'); } return; }
   if (act === 'caiet') { const txt = caietText(); return sheet(`<h3>Caietul de lucru</h3><div class="meta">${Object.keys(S.notes).length} notițe</div><textarea readonly style="min-height:280px;font-size:14px">${esc(txt)}</textarea><button class="btn mt" data-act="copy">Copiază tot textul</button><button class="btn plain" data-act="sheetclose">Închide</button>`); }
   if (act === 'copy') { const ok = await copy(caietText()); hap(ok ? 'ok' : 'err'); return toast(ok ? 'Copiat — lipește-l în Notițe sau Google Docs' : 'Selectează textul manual și copiază-l'); }
   if (act === 'reset') return sheet(`<h3>Resetezi tot progresul?</h3><div class="meta">XP, streak, lecții, greșeli, cartonașe și caietul se șterg definitiv.</div><button class="btn red" data-act="reset2">Șterge tot</button><button class="btn plain" data-act="sheetclose">Anulează</button>`);
@@ -706,6 +708,12 @@ function showCardBtns() { hap('light'); foot(`<div class="two"><button class="bt
 (async () => {
   await load(); regen(); rollDay();
   render(true);
+  if (ver('8.0')) {
+    try {
+      tg.onEvent('homeScreenAdded', () => { hap('ok'); toast('Adăugată pe ecranul principal ✓'); });
+      tg.checkHomeScreenStatus(st => { window.__homeSt = st; const el = $('homest'); if (el && st === 'added') el.textContent = 'Deja adăugată ✓'; });
+    } catch (e) {}
+  }
   setInterval(() => { if (!R) { regen(); rollDay(); renderTabs(); } }, 60000);
   if (window.__AUTO) window.__AUTO();
 })();
