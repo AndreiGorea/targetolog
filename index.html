@@ -177,6 +177,70 @@ html.dark .theory th{background:#2C2C2E}
 .fade{animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .loading{display:flex;align-items:center;justify-content:center;height:80vh;color:var(--label2)}
+/* ===== Neon & animații ===== */
+:root{--neon:#22E57A;--neonglow:rgba(34,229,122,.42);--gradB:linear-gradient(135deg,#2E8BFF 0%,#7B5CFF 100%);--gradG:linear-gradient(135deg,#4BFF9B 0%,#00D9A3 100%);--gradO:linear-gradient(135deg,#FFB01F 0%,#FF4F8B 100%);--onneon:#04331B}
+html.dark{--neon:#39FF88;--neonglow:rgba(57,255,136,.5)}
+.btn{background:var(--gradB);box-shadow:0 6px 20px rgba(80,110,255,.35)}
+.btn.green{background:var(--gradG);color:var(--onneon);box-shadow:0 6px 20px var(--neonglow)}
+.btn.red{box-shadow:0 6px 18px rgba(255,59,48,.3)}
+.btn.gray,.btn.plain,.btn[disabled]{box-shadow:none}
+.prog i{background:var(--gradG);position:relative;overflow:hidden}
+.prog i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100%);animation:shine 2.4s ease-in-out infinite}
+.pbar .prog i{background:linear-gradient(90deg,#2E8BFF,#4BFF9B)}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.node{animation:nodeIn .5s cubic-bezier(.2,1.4,.4,1) backwards}
+@keyframes nodeIn{from{opacity:0;transform:scale(.55) translateY(12px)}}
+.node.done{background:var(--gradG);color:var(--onneon);box-shadow:0 5px 0 rgba(0,120,70,.35),0 0 22px var(--neonglow)}
+.node.cur{background:var(--gradB);box-shadow:0 5px 0 rgba(40,40,150,.35),0 0 28px rgba(90,120,255,.55)}
+.node.cur:before{border-color:var(--neon);opacity:.6}
+.node.gold.done{background:linear-gradient(135deg,#FFE259,#FFA751);color:#5a3a00;box-shadow:0 5px 0 rgba(150,90,0,.3),0 0 22px rgba(255,190,60,.5)}
+.wkh.done .n{background:var(--gradG);color:var(--onneon)}
+.wkh:not(.lock):not(.done) .n{background:var(--gradB);color:#fff}
+.done-ic{box-shadow:0 0 0 10px rgba(75,255,155,.14),0 0 44px var(--neonglow)}
+.pill.o svg{animation:flick 1.8s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(1.15) rotate(-6deg)}60%{transform:scale(.95) rotate(4deg)}}
+.pbar .hh svg{animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
+.opt.ok{border-color:var(--neon);box-shadow:0 0 0 4px rgba(75,255,155,.18),var(--shadow)}
+.opt.ok .k{background:var(--gradG);color:var(--onneon)}
+.opt.sel{box-shadow:0 0 0 4px rgba(46,139,255,.15),var(--shadow)}
+.opt.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.card,.list,.stat{animation:fade .35s ease backwards}
+.cf{position:fixed;top:-16px;width:9px;height:14px;border-radius:3px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--rot));opacity:.9}}
+/* ===== Statistici ===== */
+.tiles4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.kpi{border-radius:var(--r);padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow);animation:fade .4s ease backwards}
+.kpi .v{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.kpi .k{font-size:13px;opacity:.9;margin-top:4px;font-weight:500}
+.kpi svg.bg{position:absolute;right:-8px;bottom:-8px;opacity:.22}
+.kpi.g{background:var(--gradG);color:var(--onneon)}.kpi.b{background:var(--gradB)}.kpi.o{background:var(--gradO)}.kpi.p{background:linear-gradient(135deg,#00C6FF,#0072FF)}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calhead b{font-size:17px;text-transform:capitalize}
+.calnav{width:34px;height:34px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;color:var(--label2)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .wd{font-size:11px;color:var(--label3);text-align:center;font-weight:600;text-transform:uppercase;padding-bottom:2px}
+.cal .d{aspect-ratio:1;border-radius:10px;background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--label2);position:relative;animation:nodeIn .45s cubic-bezier(.2,1.4,.4,1) backwards}
+.cal .d.l1{background:rgba(61,230,130,.25);color:var(--label)}
+.cal .d.l2{background:rgba(61,230,130,.55);color:var(--onneon)}
+.cal .d.l3{background:var(--gradG);color:var(--onneon);box-shadow:0 0 14px var(--neonglow)}
+.cal .d.today{outline:2px solid #2E8BFF;outline-offset:2px}
+.cal .d.fut{opacity:.35}
+.cal .d.l3:after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#fff}
+.legend{display:flex;align-items:center;gap:5px;justify-content:flex-end;font-size:12px;color:var(--label2);margin-top:12px}
+.legend i{width:13px;height:13px;border-radius:4px;display:inline-block;background:var(--fill)}
+.legend i.l1{background:rgba(61,230,130,.25)}.legend i.l2{background:rgba(61,230,130,.55)}.legend i.l3{background:var(--gradG)}
+.chart .bar{transform-origin:bottom;transform-box:fill-box;animation:grow .8s cubic-bezier(.2,1,.3,1) backwards}
+@keyframes grow{from{transform:scaleY(0)}}
+.wrow{display:flex;align-items:center;gap:10px;margin:9px 0}
+.wrow .wl{width:30px;font-size:13px;font-weight:700;color:var(--label2)}
+.wrow .wt{flex:1;height:12px;border-radius:7px;background:var(--fill);overflow:hidden}
+.wrow .wt i{display:block;height:100%;border-radius:7px;background:var(--gradG);animation:wfill 1s cubic-bezier(.2,1,.3,1) backwards}
+.wrow .wt i.cur{background:var(--gradB)}
+@keyframes wfill{from{width:0}}
+.wrow .wp{width:42px;text-align:right;font-size:13px;font-weight:600;color:var(--label2)}
+.sub2{color:var(--label2);font-size:14px;margin-top:-4px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -314,6 +378,19 @@ const I = {
   left_today:'left today',round_done:'Round done',known_k:'known',fixed_k:'learned',postponed_t:'Postponed',task_done_t:'Task done',find_in_review:'You\'ll find it in the Review tab.',today_k:'today',to_exam:'To the exam',
   ev_level:'🎉 New level: {n}',ev_goal:'🔥 Daily goal reached · {n}-{d} streak',choose_lang:'Choose language',task_lbl:'Wk {w} · Day {d}',proj_lbl:'Wk {w} · Project',hm:'{h}h {m}m'}
 };
+Object.assign(I.ro, {tab_stats:'Progres', active_days:'{a} din {b} zile active', month_active:'Zile active luna aceasta', lessons_done:'Lecții terminate', accuracy:'Precizie',
+  acc_line:'{ok} din {q} răspunsuri corecte', xp14:'XP · ultimele 14 zile', total_avg:'Total {a} XP · medie {b} pe zi', goal_line2:'linia punctată = obiectivul zilnic',
+  weeks_prog:'Progres pe săptămâni', less:'Mai puțin', more:'Mai mult', day_info:'{d} · {x} XP · {l} lecții', no_activity:'{d} · nicio activitate', streak_now:'Zile la rând',
+  calendar:'Calendarul lunii', goal_days:'Obiectiv atins în {n} zile', wk:'S{n}', best_streak:'record {n}'});
+Object.assign(I.ru, {tab_stats:'Прогресс', active_days:'Активных дней: {a} из {b}', month_active:'Активных дней в этом месяце', lessons_done:'Уроков пройдено', accuracy:'Точность',
+  acc_line:'Правильных ответов: {ok} из {q}', xp14:'XP · последние 14 дней', total_avg:'Всего {a} XP · в среднем {b} в день', goal_line2:'пунктир = цель дня',
+  weeks_prog:'Прогресс по неделям', less:'Меньше', more:'Больше', day_info:'{d} · {x} XP · уроков: {l}', no_activity:'{d} · без активности', streak_now:'Дней подряд',
+  calendar:'Календарь месяца', goal_days:'Цель выполнена: {n} дн.', wk:'Н{n}', best_streak:'рекорд {n}'});
+Object.assign(I.en, {tab_stats:'Progress', active_days:'{a} of {b} days active', month_active:'Active days this month', lessons_done:'Lessons done', accuracy:'Accuracy',
+  acc_line:'{ok} of {q} answers correct', xp14:'XP · last 14 days', total_avg:'Total {a} XP · avg {b} per day', goal_line2:'dashed line = daily goal',
+  weeks_prog:'Progress by week', less:'Less', more:'More', day_info:'{d} · {x} XP · {l} lessons', no_activity:'{d} · no activity', streak_now:'Day streak',
+  calendar:'This month', goal_days:'Goal reached on {n} days', wk:'W{n}', best_streak:'best {n}'});
+const LOCALE = {ro:'ro-RO', ru:'ru-RU', en:'en-GB'};
 let LANG = 'ro';
 const t = (k, v) => { let s = (I[LANG] && I[LANG][k]) || I.ro[k] || k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
 function daysWord(n) {
@@ -350,7 +427,7 @@ const today = () => dstr(new Date());
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
 const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 function fresh() { return {xp:0, hearts:MAX_H, hts:Date.now(), streak:0, best:0, lastGoal:null, day:today(), dayXp:0, goal:30,
-  week:1, lesson:0, done:{}, pending:[], exam:{}, mist:{}, cards:{}, notes:{}, started:today(), lang:null}; }
+  week:1, lesson:0, done:{}, pending:[], exam:{}, mist:{}, cards:{}, notes:{}, started:today(), lang:null, log:{}, ld:{}, st:{q:0, ok:0}}; }
 let S = fresh();
 const LKEY = 'targetolog_app_v1_' + UID;          // cheie separată pe fiecare cont
 const cloud = ver('6.9') && tg.CloudStorage;        // Telegram CloudStorage e deja separat pe fiecare cont
@@ -407,6 +484,7 @@ function addXp(n) {
   rollDay();
   const lv = level(S.xp);
   S.xp += n; S.dayXp += n;
+  S.log[today()] = (S.log[today()] || 0) + n;
   if (level(S.xp) > lv) EV.push(['ev_level', {n: level(S.xp)}]);
   const d = today();
   if (S.dayXp >= S.goal && S.lastGoal !== d) {
@@ -465,7 +543,12 @@ const P = {
   chev:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   warn:'<path d="M12 2.5 1.5 21h21zM11 9h2v6h-2zm0 8h2v2h-2z"/>',
   globe:'<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm6.9 9h-3a15.7 15.7 0 0 0-1.3-5.6A8 8 0 0 1 18.9 11zM12 4c.9 1.2 1.8 3.5 2 7h-4c.2-3.5 1.1-5.8 2-7zM9.4 5.4A15.7 15.7 0 0 0 8.1 11h-3a8 8 0 0 1 4.3-5.6zM5.1 13h3a15.7 15.7 0 0 0 1.3 5.6A8 8 0 0 1 5.1 13zM12 20c-.9-1.2-1.8-3.5-2-7h4c-.2 3.5-1.1 5.8-2 7zm2.6-1.4a15.7 15.7 0 0 0 1.3-5.6h3a8 8 0 0 1-4.3 5.6z"/>',
-  trash:'<path d="M9 3h6l1 2h4v2H4V5h4zM6 8h12l-1 13H7z"/>'
+  trash:'<path d="M9 3h6l1 2h4v2H4V5h4zM6 8h12l-1 13H7z"/>',
+  chart:'<path d="M4 20V10h3.5v10zm6.25 0V4h3.5v16zM16.5 20v-7H20v7z"/>',
+  cal:'<path d="M7 2h2v2h6V2h2v2h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2zm-2 7v10h14V9zm2 2h3v3H7z"/>',
+  target:'<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 4a6 6 0 1 1-6 6 6 6 0 0 1 6-6zm0 3.5a2.5 2.5 0 1 0 2.5 2.5A2.5 2.5 0 0 0 12 9.5z"/>',
+  left:'<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  right:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
 };
 const ico = (n, s = 22, st = '') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" style="${st}">${P[n]}</svg>`;
 function ring(p, size = 64, sw = 7, color = 'var(--orange)', inner = '') {
@@ -493,7 +576,7 @@ function langSheet(first) {
 let tab = 'learn';
 function renderTabs() {
   const due = dueMist().length;
-  const tb = [['learn', 'path', t('tab_learn')], ['review', 'repeat', t('tab_review')], ['profile', 'person', t('tab_profile')]];
+  const tb = [['learn', 'path', t('tab_learn')], ['review', 'repeat', t('tab_review')], ['stats', 'chart', t('tab_stats')], ['profile', 'person', t('tab_profile')]];
   $('tabs').innerHTML = tb.map(([k, i, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${ico(i, 26)}${k === 'review' && due ? `<span class="badge">${due}</span>` : ''}<span>${n}</span></button>`).join('');
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; hap('light'); tab = b.dataset.tab; render(true); });
@@ -504,7 +587,8 @@ function header() {
 function render(top) {
   regen(); rollDay();
   renderTabs();
-  $('view').innerHTML = '<div class="wrap fade">' + (tab === 'learn' ? learnView() : tab === 'review' ? reviewView() : profileView()) + '</div>';
+  $('view').innerHTML = '<div class="wrap fade">' + (tab === 'learn' ? learnView() : tab === 'review' ? reviewView() : tab === 'stats' ? statsView() : profileView()) + '</div>';
+  countUp($('view'));
   if (top) window.scrollTo(0, 0);
   if (tab === 'learn') { const c = document.querySelector('.node.cur'); if (c && top !== false && c.getBoundingClientRect().top > innerHeight * .75) setTimeout(() => c.scrollIntoView({block:'center', behavior:'smooth'}), 60); }
 }
@@ -523,7 +607,7 @@ function learnView() {
     for (let i = 0; i < 7; i++) {
       const s = nodeState(n, i);
       const icon = s === 'lock' ? ico('lock', 24) : i === 5 ? ico('hammer', 28) : i === 6 ? ico('trophy', 28) : s === 'done' ? ico('check', 30) : ico('star', 30);
-      h += `<button class="node ${s} ${i === 6 ? 'gold' : ''}" style="left:${off[(i + n) % 8]}px" data-node="${n}:${i}">${s === 'cur' ? `<span class="lbl">${t('start_lbl')}</span>` : ''}${icon}</button>`;
+      h += `<button class="node ${s} ${i === 6 ? 'gold' : ''}" style="left:${off[(i + n) % 8]}px;animation-delay:${i * 45}ms" data-node="${n}:${i}">${s === 'cur' ? `<span class="lbl">${t('start_lbl')}</span>` : ''}${icon}</button>`;
     }
     h += `</div></div>`;
   });
@@ -563,6 +647,79 @@ function reviewView() {
   if (!S.pending.length) h += `<div class="list"><div class="empty">${t('no_postponed')}</div></div>`;
   else h += `<div class="list">${S.pending.map(x => `<button class="row" data-task="${x}"><div class="ic" style="background:var(--orange)">${ico('hammer', 18)}</div><div class="tx"><b>${taskLabel(x)}</b><small>${esc(taskTitle(x))}</small></div><span class="chev">${ico('chev', 16)}</span></button>`).join('')}</div>`;
   return h;
+}
+
+/* ================= Progres (grafice) ================= */
+let calOff = 0;
+const fmtDate = (ds, o) => new Date(ds + 'T12:00').toLocaleDateString(LOCALE[LANG], o || {day:'numeric', month:'short'});
+function dayLevel(xp) { return !xp ? 0 : xp >= S.goal ? 3 : xp >= S.goal / 2 ? 2 : 1; }
+function statsView() {
+  const now = new Date(), td = today();
+  const base = new Date(now.getFullYear(), now.getMonth() + calOff, 1);
+  const y = base.getFullYear(), m = base.getMonth(), dim = new Date(y, m + 1, 0).getDate(), first = (base.getDay() + 6) % 7;
+  const isCur = calOff === 0, passed = isCur ? now.getDate() : (calOff < 0 ? dim : 0);
+  let active = 0, goalDays = 0;
+  for (let d = 1; d <= dim; d++) { const x = S.log[dstr(new Date(y, m, d))] || 0; if (x) active++; if (x >= S.goal) goalDays++; }
+  const lessonsDone = WEEKS.reduce((a, w) => a + w.lessons.filter((_, i) => nodeState(w.n, i) === 'done').length, 0);
+  const totalLessons = WEEKS.reduce((a, w) => a + w.lessons.length, 0);
+  const acc = S.st.q ? Math.round(S.st.ok / S.st.q * 100) : 0;
+  let h = header() + `<div class="title">${t('tab_stats')}</div>`;
+  h += `<div class="tiles4">
+    <div class="kpi g" style="animation-delay:0ms">${ico('cal', 64, '').replace('<svg', '<svg class="bg"')}<div class="v"><span data-count="${active}">${active}</span><span style="font-size:17px;opacity:.7">/${isCur ? passed : dim}</span></div><div class="k">${t('month_active')}</div></div>
+    <div class="kpi o" style="animation-delay:60ms">${ico('flame', 64).replace('<svg', '<svg class="bg"')}<div class="v" data-count="${S.streak}">${S.streak}</div><div class="k">${t('streak_now')} · ${t('best_streak', {n:S.best})}</div></div>
+    <div class="kpi b" style="animation-delay:120ms">${ico('star', 64).replace('<svg', '<svg class="bg"')}<div class="v"><span data-count="${lessonsDone}">${lessonsDone}</span><span style="font-size:17px;opacity:.7">/${totalLessons}</span></div><div class="k">${t('lessons_done')}</div></div>
+    <div class="kpi p" style="animation-delay:180ms">${ico('target', 64).replace('<svg', '<svg class="bg"')}<div class="v"><span data-count="${acc}">${acc}</span>%</div><div class="k">${t('accuracy')}</div></div></div>`;
+  // calendar
+  const wds = [...Array(7).keys()].map(i => new Date(2024, 0, 1 + i).toLocaleDateString(LOCALE[LANG], {weekday:'short'}).replace('.', '').slice(0, 2));
+  let cal = wds.map(w => `<div class="wd">${w}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let d = 1; d <= dim; d++) {
+    const ds = dstr(new Date(y, m, d)), x = S.log[ds] || 0;
+    cal += `<button class="d l${dayLevel(x)} ${ds === td ? 'today' : ''} ${ds > td ? 'fut' : ''}" data-day="${ds}" style="animation-delay:${(first + d) * 12}ms">${d}</button>`;
+  }
+  h += `<div class="card"><div class="calhead"><button class="calnav" data-cal="-1">${ico('left', 16)}</button><b>${base.toLocaleDateString(LOCALE[LANG], {month:'long', year:'numeric'})}</b><button class="calnav" data-cal="1" ${calOff >= 0 ? 'style="visibility:hidden"' : ''}>${ico('right', 16)}</button></div>
+    <div class="sub2" style="text-align:center">${t('active_days', {a:active, b:isCur ? passed : dim})} · ${t('goal_days', {n:goalDays})}</div>
+    <div class="cal">${cal}</div><div class="legend">${t('less')} <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i> ${t('more')}</div></div>`;
+  // XP 14 zile
+  const days = [...Array(14).keys()].map(i => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return dstr(d); });
+  const vals = days.map(d => S.log[d] || 0), max = Math.max(S.goal * 1.25, ...vals), sum = vals.reduce((a, b) => a + b, 0);
+  const W0 = 300, H0 = 150, bw = 14, gap = (W0 - 14 * bw) / 13, ch = 118;
+  let bars = '';
+  vals.forEach((v, i) => {
+    const bh = v ? Math.max(4, v / max * ch) : 3, x = i * (bw + gap), yy = ch - bh;
+    const fill = v >= S.goal ? 'url(#gG)' : v ? 'url(#gB)' : 'var(--fill)';
+    bars += `<rect class="bar" x="${x}" y="${yy}" width="${bw}" height="${bh}" rx="5" fill="${fill}" style="animation-delay:${i * 40}ms"></rect>`;
+    bars += `<text x="${x + bw / 2}" y="${H0 - 12}" text-anchor="middle" font-size="9" fill="var(--label3)" font-weight="${days[i] === td ? 700 : 500}">${+days[i].slice(8)}</text>`;
+  });
+  const gy = ch - S.goal / max * ch;
+  h += `<div class="card"><div style="font-weight:600;margin-bottom:2px">${t('xp14')}</div><div class="sub2">${t('total_avg', {a:sum, b:Math.round(sum / 14)})}</div>
+    <svg class="chart" viewBox="0 0 ${W0} ${H0}" width="100%" style="overflow:visible"><defs><linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4BFF9B"/><stop offset="1" stop-color="#00D9A3"/></linearGradient><linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7B5CFF"/><stop offset="1" stop-color="#2E8BFF"/></linearGradient></defs>
+    ${bars}<line x1="0" x2="${W0}" y1="${gy}" y2="${gy}" stroke="#FF9F0A" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${W0}" y="${gy - 4}" text-anchor="end" font-size="9" fill="#FF9F0A" font-weight="700">${S.goal} XP</text></svg>
+    <div class="note" style="text-align:center">${t('goal_line2')}</div></div>`;
+  // progres pe săptămâni
+  h += `<div class="card"><div style="font-weight:600;margin-bottom:6px">${t('weeks_prog')}</div>` + WEEKS.map(w => {
+    const p = w.n < S.week ? 1 : w.n === S.week ? S.lesson / 7 : 0;
+    return `<div class="wrow"><div class="wl">${t('wk', {n:w.n})}</div><div class="wt"><i class="${w.n === S.week ? 'cur' : ''}" style="width:${p * 100}%;animation-delay:${w.n * 70}ms"></i></div><div class="wp">${Math.round(p * 100)}%</div></div>`;
+  }).join('') + `<div class="note">${t('acc_line', {ok:S.st.ok, q:S.st.q})}</div></div>`;
+  return h;
+}
+function countUp(root) {
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const target = +el.dataset.count; if (!target) return;
+    const t0 = performance.now(), dur = 700;
+    const tick = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(target * e); if (p < 1) requestAnimationFrame(tick); };
+    el.textContent = '0'; requestAnimationFrame(tick);
+  });
+}
+function confetti() {
+  const colors = ['#4BFF9B', '#2E8BFF', '#7B5CFF', '#FF4F8B', '#FFD60A', '#00D9A3', '#39FF88'];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement('div'); c.className = 'cf';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = colors[i % colors.length];
+    c.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); c.style.setProperty('--rot', (Math.random() * 900 - 450) + 'deg');
+    c.style.animationDuration = (1.4 + Math.random() * 1.4) + 's'; c.style.animationDelay = (Math.random() * .35) + 's';
+    if (i % 3 === 0) { c.style.width = '8px'; c.style.height = '8px'; c.style.borderRadius = '50%'; }
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3400);
+  }
 }
 
 /* ================= Profil ================= */
@@ -739,6 +896,7 @@ function check() {
   const ok = j === q[2];
   document.querySelectorAll('.opt').forEach(o => { const k = +o.dataset.opt; o.disabled = true; o.classList.remove('sel'); if (k === q[2]) o.classList.add('ok'); else if (k === j) o.classList.add('bad'); });
   if (ok) R.ok++;
+  S.st.q++; if (ok) S.st.ok++;
   if (R.kind === 'lesson') { if (ok) addXp(XP.ok); else { loseHeart(); S.mist[st.id] = {box:0, due:today()}; } }
   else if (R.kind === 'exam') { if (ok) addXp(XP.examQ); else S.mist[st.id] = {box:0, due:today()}; }
   else if (R.kind === 'review') {
@@ -770,6 +928,7 @@ function finish() {
   let icon = ico('check', 52), color = 'var(--green)', h1 = t('done'), sub = '', tiles = [], btn = `<button class="btn" data-act="closeforce">${t('continue')}</button>`;
   if (R.kind === 'lesson') {
     addXp(XP.lesson);
+    S.ld[today()] = (S.ld[today()] || 0) + 1; confetti();
     if (!R.replay && S.week === R.w && S.lesson === R.i) S.lesson++;
     h1 = t('lesson_done'); sub = W[R.w].lessons[R.i].t;
     tiles = [[`+${S.xp - R.xp0}`, 'XP'], [`${R.ok}/${R.nq}`, t('correct_k')], [`${S.streak}`, t('streak_days')]];
@@ -779,7 +938,7 @@ function finish() {
     if (pass) {
       if (R.w === 'final') { if (S.week === NW + 1) { S.week = NW + 2; addXp(XP.finalPass); } h1 = t('congrats_final'); sub = t('ready_client'); icon = ico('grad', 52); color = 'var(--yellow)'; }
       else { if (S.week === R.w && S.lesson === 6) { S.week++; S.lesson = 0; addXp(XP.examPass); } h1 = t('exam_passed'); sub = S.week === NW + 1 ? t('unlocked_final') : t('unlocked_week', {n:S.week}); icon = ico('trophy', 52); color = 'var(--yellow)'; }
-      hap('ok');
+      hap('ok'); confetti();
     } else { h1 = t('almost'); sub = t('need_min', {k:need, n}); icon = ico('repeat', 46); color = 'var(--orange)'; btn = `<button class="btn" data-act="review">${t('review_mist')}</button><button class="btn plain" data-act="closeforce">${t('close')}</button>`; }
     tiles = [[`${R.ok}/${n}`, t('score')], [`+${S.xp - R.xp0}`, 'XP'], [`${need}`, t('threshold_k')]];
   } else if (R.kind === 'review') {
@@ -803,6 +962,8 @@ function finish() {
 document.addEventListener('click', async e => {
   const el = e.target;
   const lg = el.closest('[data-lang]'); if (lg) { const first = !S.lang; S.lang = lg.dataset.lang; setLang(S.lang); save(); hap('light'); closeSheet(); render(first); return; }
+  const cn = el.closest('[data-cal]'); if (cn) { calOff = Math.min(0, calOff + +cn.dataset.cal); hap('light'); return render(false); }
+  const dy = el.closest('[data-day]'); if (dy) { const ds = dy.dataset.day, x = S.log[ds] || 0, l = S.ld[ds] || 0; hap('light'); return toast(x ? t('day_info', {d:fmtDate(ds), x, l}) : t('no_activity', {d:fmtDate(ds)})); }
   const node = el.closest('[data-node]'); if (node) return nodeSheet(node.dataset.node);
   const opt = el.closest('[data-opt]'); if (opt) return pick(+opt.dataset.opt);
   const yt = el.closest('[data-yt]'); if (yt) { hap('light'); return openLink('https://www.youtube.com/results?search_query=' + encodeURIComponent(yt.dataset.yt)); }
@@ -848,6 +1009,8 @@ function showCardBtns() { hap('light'); foot(`<div class="two"><button class="bt
   setLang(S.lang || (CONTENT[tgLang] ? tgLang : 'ro'));
   regen(); rollDay();
   render(true);
+  // utilizatori vechi: reconstruiește istoricul din datele taskurilor bifate
+  if (!Object.keys(S.log).length && Object.keys(S.done).length) { Object.values(S.done).forEach(d => S.log[d] = (S.log[d] || 0) + XP.task + XP.lesson + 30); if (S.lastGoal) S.log[S.lastGoal] = Math.max(S.log[S.lastGoal] || 0, S.goal); save(); render(false); }
   if (!S.lang) langSheet(true);
   if (ver('8.0')) {
     try {
