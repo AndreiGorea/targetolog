@@ -90,7 +90,7 @@ html.dark .tabs{background:rgba(22,22,24,.88)}
 .stat .v{font-size:26px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:6px}
 .stat .k{color:var(--label2);font-size:13px;margin-top:2px}
 .seg{display:flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
-.seg button{flex:1;height:32px;border-radius:8px;font-size:14px;font-weight:500}
+.seg button{flex:1;min-height:32px;padding:4px 2px;line-height:1.2;border-radius:8px;font-size:14px;font-weight:500}
 .seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.08);font-weight:600}
 html.dark .seg button.on{background:#636366}
 .big{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 18px}
@@ -180,19 +180,23 @@ html.dark .theory th{background:#2C2C2E}
 </style>
 </head>
 <body>
-<div id="view"><div class="loading">Se încarcă…</div></div>
+<div id="view"><div class="loading">…</div></div>
 <nav class="tabs" id="tabs"></nav>
 <div class="player" id="player"><div class="pbar" id="pbar"></div><div class="pbody" id="pbody"><div class="pin" id="pin"></div></div><div id="pfoot"></div></div>
 <div class="dim" id="dim"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
 <script src="content.js"></script>
+<script src="content_ru.js"></script>
+<script src="content_en.js"></script>
 <script>
 "use strict";
-/* ================= Telegram ================= */
-const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined ? window.Telegram.WebApp : null;
+/* ================= Telegram & utilizator ================= */
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 const inTG = !!(tg && tg.initData);
 const ver = v => inTG && tg.isVersionAtLeast && tg.isVersionAtLeast(v);
+const USER = (inTG && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+const UID = USER ? String(USER.id) : 'guest';
 const dark = inTG ? tg.colorScheme === 'dark' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
 if (dark) document.documentElement.classList.add('dark');
 if (inTG) {
@@ -202,32 +206,158 @@ if (inTG) {
 }
 function hap(t) { try { if (!ver('6.1')) return; const h = tg.HapticFeedback; if (t === 'ok' || t === 'err' || t === 'warn') h.notificationOccurred({ok:'success',err:'error',warn:'warning'}[t]); else h.impactOccurred(t || 'light'); } catch (e) {} }
 function openLink(u) { if (inTG && ver('6.1')) tg.openLink(u); else window.open(u, '_blank'); }
+const userName = () => USER ? (USER.first_name || (USER.username ? '@' + USER.username : '')) : '';
 
-/* ================= Setări ================= */
+/* ================= Traduceri interfață ================= */
+const LANGS = {ro:'Română', ru:'Русский', en:'English'};
+const I = {
+ ro:{loading:'Se încarcă…',tab_learn:'Învață',tab_review:'Repetă',tab_profile:'Profil',hello:'Salut, {n} 👋',hello0:'Salut 👋',
+  daily_goal:'Obiectiv zilnic',goal_line:'{a} din {b} XP · {p}% din program',continue:'Continuă',review_material:'Repetă materia',
+  week_up:'SĂPTĂMÂNA {n}',final_up:'FINAL',final_exam:'Examenul final',week_exam:'Examenul săptămânii',weekend_project:'Proiect de weekend',
+  next_lesson:'Săptămâna {w} · Ziua {d}',next_project:'Săptămâna {w} · Proiect',next_exam:'Săptămâna {w} · prag 80%',all_weeks:'Toate cele 8 săptămâni',
+  program_done:'Program terminat',keep_reviewing:'Continuă cu repetarea',start_lbl:'START',
+  final_meta:'{n} întrebări din tot programul · prag 80%',best:'cel mai bun: {a}/{b}',unlocks_after:'Se deblochează după săptămâna {n}',
+  retake:'Reia examenul',start_exam:'Începe examenul',start:'Începe',repeat:'Repetă',finish_prev:'Termină pașii anteriori',week_n:'Săptămâna {n}',
+  lesson_meta:'Ziua {d} · {t} · {q} întrebări',video_n:'{n} video',project_meta:'Proiect de weekend · {t}',exam_meta:'{n} întrebări · prag 80%',
+  my_mistakes:'Greșelile mele',mist_line:'{a} de repetat azi · {b} în total',mist_note:'Fiecare răspuns corect îți dă înapoi o inimă. Greșelile revin după 1, 3, 7 și 14 zile.',
+  review_now:'Repetă acum',free_practice:'Antrenament liber',flashcards:'Flashcards',cards_line:'{a} de repetat · {b} noi · {c} fixate',
+  postponed:'Taskuri amânate',no_postponed:'Nu ai taskuri amânate 👏',
+  level:'Nivel {n}',xp_to:'{a} / {b} XP până la nivelul {c}',streak_k:'Zile la rând · record {n}',hearts_full:'Inimi pline',heart_in:'+1 în {h}h {m}m',
+  of_program:'Din program',cards_fixed:'Cartonașe fixate',exams:'Examene',no_exams:'Încă niciun examen dat',lesson_xp:'O lecție completă ≈ 60–80 XP',
+  language:'Limba',data:'Date',home_add:'Adaugă pe ecranul principal',home_sub:'Deschizi aplicația direct, ca pe oricare alta',home_done:'Deja adăugată ✓',
+  home_added:'Adăugată pe ecranul principal ✓',home_fallback:'Folosește meniul ⋯ → Adaugă pe ecranul principal',notebook:'Caietul de lucru',notes_line:'{n} notițe · copiază sau exportă',
+  reset:'Resetează progresul',saved_cloud:'Progresul se salvează în contul tău Telegram',saved_device:'Progresul se salvează pe acest dispozitiv',saved_preview:'Mod previzualizare — progresul se salvează în browser',
+  notes_n:'{n} notițe',copy_all:'Copiază tot textul',close:'Închide',copied:'Copiat — lipește-l în Notițe sau Google Docs',copy_fail:'Selectează textul manual și copiază-l',
+  reset_q:'Resetezi tot progresul?',reset_desc:'XP, streak, lecții, greșeli, cartonașe și caietul se șterg definitiv.',delete_all:'Șterge tot',cancel:'Anulează',reset_done:'Progres resetat',
+  caiet_title:'CAIETUL MEU — Targetolog Stomatologie',caiet_week:'SĂPTĂMÂNA {n}',caiet_day:'Ziua {d}',caiet_proj:'Proiect',
+  quit_q:'Ieși din lecție?',quit_desc:'Progresul din această sesiune se pierde (XP-ul câștigat rămâne).',quit:'Ieși',keep:'Continuă lecția',
+  nothing_review:'Termină prima lecție ca să ai ce repeta',cards_uptodate:'Toate cartonașele sunt la zi ✨',no_hearts:'Nu mai ai inimi',
+  no_hearts_desc:'Următoarea inimă în {h}h {m}m.<br>Sau câștigă-le acum: fiecare răspuns corect la repetare = +1 inimă.',review_mist:'Repetă greșelile',later:'Mai târziu',
+  theory:'Teorie · {a}/{b}',video_opt:'Video · opțional',video_h:'Vrei să vezi și pe video?',video_desc:'Se deschide YouTube cu o căutare pe subiectul lecției. Alege un clip recent (2024–2026), de 5–15 minute, apoi revino aici.',
+  continue_test:'Continuă la test',attention:'Atenție',beginner_mistake:'Greșeala de începător',next_test:'Urmează testul · {n} întrebări',start_test:'Începe testul',
+  exam_week_n:'Examenul săptămânii {n}',exam_desc:'{n} întrebări de tip scenariu · prag {k}/{n}<br>La examen nu pierzi inimi, dar greșelile intră în repetare.',exam_unlock:'<br>Trecerea lui deblochează săptămâna următoare.',
+  q_exam:'Examen · {a}/{b}',q_review:'Repetare · {a}/{b}',q_test:'Test · {a}/{b}',check:'Verifică',practice:'Practică',practical_task:'Task practic',your_notebook:'Caietul tău',
+  note_ph:'Scrie aici rezultatul, observațiile, ce ai învățat… (se salvează automat)',already_done:'✓ Ai bifat deja acest task.',did_it:'Am făcut-o · +{x} XP',do_later:'Fac mai târziu',
+  flash_n:'Flashcard · {a}/{b}',flash_hint:'Spune răspunsul cu voce tare, apoi întoarce cartonașul.',tap_flip:'Atinge pentru a întoarce',show_answer:'Arată răspunsul',didnt_know:'Nu știam',knew:'Știam',
+  correct:'Corect!',correct_is:'Răspuns corect: {k}',out_hearts_stop:'Ai rămas fără inimi — lecția se oprește aici.',done:'Gata!',lesson_done:'Lecție terminată',
+  correct_k:'corecte',streak_days:'zile la rând',congrats_final:'Felicitări, ai terminat programul!',ready_client:'Ești pregătit pentru primul client stomatologic.',
+  exam_passed:'Examen trecut',unlocked_final:'Deblocat: Examenul final',unlocked_week:'Deblocat: Săptămâna {n}',almost:'Aproape',
+  need_min:'Îți trebuie minimum {k}/{n}. Greșelile au intrat în repetare — repetă-le și reia examenul.',score:'scor',threshold_k:'prag',review_done:'Repetare gata',hearts_k:'inimi',
+  left_today:'rămase azi',round_done:'Rundă gata',known_k:'știute',fixed_k:'fixate',postponed_t:'Amânat',task_done_t:'Task bifat',find_in_review:'Îl găsești în tab-ul Repetă.',today_k:'azi',to_exam:'Spre examen',
+  ev_level:'🎉 Nivel nou: {n}',ev_goal:'🔥 Obiectiv atins · {n} {d} la rând',choose_lang:'Alege limba',task_lbl:'Săpt. {w} · Ziua {d}',proj_lbl:'Săpt. {w} · Proiect',hm:'{h}h {m}m'},
+ ru:{loading:'Загрузка…',tab_learn:'Учёба',tab_review:'Повтор',tab_profile:'Профиль',hello:'Привет, {n} 👋',hello0:'Привет 👋',
+  daily_goal:'Цель дня',goal_line:'{a} из {b} XP · {p}% программы',continue:'Продолжить',review_material:'Повторить материал',
+  week_up:'НЕДЕЛЯ {n}',final_up:'ФИНАЛ',final_exam:'Финальный экзамен',week_exam:'Экзамен недели',weekend_project:'Проект выходного дня',
+  next_lesson:'Неделя {w} · День {d}',next_project:'Неделя {w} · Проект',next_exam:'Неделя {w} · порог 80%',all_weeks:'Все 8 недель',
+  program_done:'Программа завершена',keep_reviewing:'Продолжай повторять',start_lbl:'СТАРТ',
+  final_meta:'{n} вопросов по всей программе · порог 80%',best:'лучший: {a}/{b}',unlocks_after:'Откроется после недели {n}',
+  retake:'Пересдать экзамен',start_exam:'Начать экзамен',start:'Начать',repeat:'Повторить',finish_prev:'Сначала пройди предыдущие шаги',week_n:'Неделя {n}',
+  lesson_meta:'День {d} · {t} · вопросов: {q}',video_n:'видео: {n}',project_meta:'Проект выходного дня · {t}',exam_meta:'вопросов: {n} · порог 80%',
+  my_mistakes:'Мои ошибки',mist_line:'на сегодня: {a} · всего: {b}',mist_note:'Каждый правильный ответ возвращает одно сердце. Ошибки возвращаются через 1, 3, 7 и 14 дней.',
+  review_now:'Повторить сейчас',free_practice:'Свободная тренировка',flashcards:'Карточки',cards_line:'на повтор: {a} · новых: {b} · выучено: {c}',
+  postponed:'Отложенные задания',no_postponed:'Нет отложенных заданий 👏',
+  level:'Уровень {n}',xp_to:'{a} / {b} XP до уровня {c}',streak_k:'Дней подряд · рекорд {n}',hearts_full:'Сердца полные',heart_in:'+1 через {h} ч {m} мин',
+  of_program:'Программы',cards_fixed:'Карточек выучено',exams:'Экзамены',no_exams:'Экзаменов пока нет',lesson_xp:'Полный урок ≈ 60–80 XP',
+  language:'Язык',data:'Данные',home_add:'Добавить на главный экран',home_sub:'Открывай приложение как любое другое',home_done:'Уже добавлено ✓',
+  home_added:'Добавлено на главный экран ✓',home_fallback:'Используй меню ⋯ → «Добавить на главный экран»',notebook:'Рабочая тетрадь',notes_line:'заметок: {n} · скопировать',
+  reset:'Сбросить прогресс',saved_cloud:'Прогресс сохраняется в твоём аккаунте Telegram',saved_device:'Прогресс сохраняется на этом устройстве',saved_preview:'Режим предпросмотра — прогресс сохраняется в браузере',
+  notes_n:'заметок: {n}',copy_all:'Скопировать весь текст',close:'Закрыть',copied:'Скопировано — вставь в Заметки или Google Docs',copy_fail:'Выдели текст вручную и скопируй',
+  reset_q:'Сбросить весь прогресс?',reset_desc:'XP, серия, уроки, ошибки, карточки и тетрадь удалятся навсегда.',delete_all:'Удалить всё',cancel:'Отмена',reset_done:'Прогресс сброшен',
+  caiet_title:'МОЯ ТЕТРАДЬ — Таргетолог для стоматологий',caiet_week:'НЕДЕЛЯ {n}',caiet_day:'День {d}',caiet_proj:'Проект',
+  quit_q:'Выйти из урока?',quit_desc:'Прогресс этой сессии потеряется (заработанный XP останется).',quit:'Выйти',keep:'Продолжить урок',
+  nothing_review:'Пройди первый урок, чтобы было что повторять',cards_uptodate:'Все карточки повторены ✨',no_hearts:'Сердца закончились',
+  no_hearts_desc:'Следующее сердце через {h} ч {m} мин.<br>Или заработай сейчас: каждый правильный ответ на повторе = +1 сердце.',review_mist:'Повторить ошибки',later:'Позже',
+  theory:'Теория · {a}/{b}',video_opt:'Видео · по желанию',video_h:'Хочешь посмотреть видео?',video_desc:'Откроется YouTube с поиском по теме урока. Выбери свежее видео (2024–2026) на 5–15 минут и возвращайся.',
+  continue_test:'К тесту',attention:'Внимание',beginner_mistake:'Ошибка новичка',next_test:'Далее тест · вопросов: {n}',start_test:'Начать тест',
+  exam_week_n:'Экзамен недели {n}',exam_desc:'Вопросов-кейсов: {n} · порог {k}/{n}<br>На экзамене сердца не теряются, но ошибки уходят на повтор.',exam_unlock:'<br>Сдача открывает следующую неделю.',
+  q_exam:'Экзамен · {a}/{b}',q_review:'Повтор · {a}/{b}',q_test:'Тест · {a}/{b}',check:'Проверить',practice:'Практика',practical_task:'Практическое задание',your_notebook:'Твоя тетрадь',
+  note_ph:'Запиши результат, наблюдения, выводы… (сохраняется автоматически)',already_done:'✓ Это задание уже отмечено.',did_it:'Сделано · +{x} XP',do_later:'Сделаю позже',
+  flash_n:'Карточка · {a}/{b}',flash_hint:'Произнеси ответ вслух, потом переверни карточку.',tap_flip:'Нажми, чтобы перевернуть',show_answer:'Показать ответ',didnt_know:'Не знал',knew:'Знал',
+  correct:'Верно!',correct_is:'Правильный ответ: {k}',out_hearts_stop:'Сердца закончились — урок останавливается.',done:'Готово!',lesson_done:'Урок пройден',
+  correct_k:'верно',streak_days:'дней подряд',congrats_final:'Поздравляем, программа пройдена!',ready_client:'Ты готов к первому клиенту-стоматологии.',
+  exam_passed:'Экзамен сдан',unlocked_final:'Открыт финальный экзамен',unlocked_week:'Открыта неделя {n}',almost:'Почти',
+  need_min:'Нужно минимум {k}/{n}. Ошибки ушли на повтор — повтори их и пересдай экзамен.',score:'балл',threshold_k:'порог',review_done:'Повтор завершён',hearts_k:'сердца',
+  left_today:'осталось сегодня',round_done:'Раунд завершён',known_k:'знал',fixed_k:'выучено',postponed_t:'Отложено',task_done_t:'Задание выполнено',find_in_review:'Найдёшь во вкладке «Повтор».',today_k:'сегодня',to_exam:'К экзамену',
+  ev_level:'🎉 Новый уровень: {n}',ev_goal:'🔥 Цель дня выполнена · {n} {d} подряд',choose_lang:'Выбери язык',task_lbl:'Нед. {w} · День {d}',proj_lbl:'Нед. {w} · Проект',hm:'{h} ч {m} мин'},
+ en:{loading:'Loading…',tab_learn:'Learn',tab_review:'Review',tab_profile:'Profile',hello:'Hi, {n} 👋',hello0:'Hi 👋',
+  daily_goal:'Daily goal',goal_line:'{a} of {b} XP · {p}% of program',continue:'Continue',review_material:'Review material',
+  week_up:'WEEK {n}',final_up:'FINAL',final_exam:'Final exam',week_exam:'Weekly exam',weekend_project:'Weekend project',
+  next_lesson:'Week {w} · Day {d}',next_project:'Week {w} · Project',next_exam:'Week {w} · pass mark 80%',all_weeks:'All 8 weeks',
+  program_done:'Program complete',keep_reviewing:'Keep reviewing',start_lbl:'START',
+  final_meta:'{n} questions from the whole program · pass mark 80%',best:'best: {a}/{b}',unlocks_after:'Unlocks after week {n}',
+  retake:'Retake exam',start_exam:'Start exam',start:'Start',repeat:'Repeat',finish_prev:'Finish the previous steps first',week_n:'Week {n}',
+  lesson_meta:'Day {d} · {t} · {q} questions',video_n:'{n} videos',project_meta:'Weekend project · {t}',exam_meta:'{n} questions · pass mark 80%',
+  my_mistakes:'My mistakes',mist_line:'{a} due today · {b} total',mist_note:'Each correct answer gives you back a heart. Mistakes come back after 1, 3, 7 and 14 days.',
+  review_now:'Review now',free_practice:'Free practice',flashcards:'Flashcards',cards_line:'{a} due · {b} new · {c} learned',
+  postponed:'Postponed tasks',no_postponed:'No postponed tasks 👏',
+  level:'Level {n}',xp_to:'{a} / {b} XP to level {c}',streak_k:'Day streak · best {n}',hearts_full:'Hearts full',heart_in:'+1 in {h}h {m}m',
+  of_program:'Of program',cards_fixed:'Cards learned',exams:'Exams',no_exams:'No exams taken yet',lesson_xp:'A full lesson ≈ 60–80 XP',
+  language:'Language',data:'Data',home_add:'Add to Home Screen',home_sub:'Open it like any other app',home_done:'Already added ✓',
+  home_added:'Added to Home Screen ✓',home_fallback:'Use the ⋯ menu → Add to Home Screen',notebook:'Workbook',notes_line:'{n} notes · copy or export',
+  reset:'Reset progress',saved_cloud:'Progress is saved to your Telegram account',saved_device:'Progress is saved on this device',saved_preview:'Preview mode — progress is saved in the browser',
+  notes_n:'{n} notes',copy_all:'Copy all text',close:'Close',copied:'Copied — paste it into Notes or Google Docs',copy_fail:'Select the text manually and copy it',
+  reset_q:'Reset all progress?',reset_desc:'XP, streak, lessons, mistakes, cards and workbook will be deleted permanently.',delete_all:'Delete everything',cancel:'Cancel',reset_done:'Progress reset',
+  caiet_title:'MY WORKBOOK — Dental Clinic Ads Specialist',caiet_week:'WEEK {n}',caiet_day:'Day {d}',caiet_proj:'Project',
+  quit_q:'Leave the lesson?',quit_desc:'This session\'s progress will be lost (XP earned stays).',quit:'Leave',keep:'Keep going',
+  nothing_review:'Finish the first lesson to have something to review',cards_uptodate:'All cards are up to date ✨',no_hearts:'Out of hearts',
+  no_hearts_desc:'Next heart in {h}h {m}m.<br>Or earn them now: each correct answer in review = +1 heart.',review_mist:'Review mistakes',later:'Later',
+  theory:'Theory · {a}/{b}',video_opt:'Video · optional',video_h:'Want to watch a video too?',video_desc:'YouTube opens with a search on the lesson topic. Pick a recent video (2024–2026), 5–15 minutes long, then come back.',
+  continue_test:'Continue to quiz',attention:'Heads up',beginner_mistake:'Beginner mistake',next_test:'Quiz next · {n} questions',start_test:'Start quiz',
+  exam_week_n:'Week {n} exam',exam_desc:'{n} scenario questions · pass mark {k}/{n}<br>You don\'t lose hearts in exams, but mistakes go into review.',exam_unlock:'<br>Passing unlocks the next week.',
+  q_exam:'Exam · {a}/{b}',q_review:'Review · {a}/{b}',q_test:'Quiz · {a}/{b}',check:'Check',practice:'Practice',practical_task:'Practical task',your_notebook:'Your workbook',
+  note_ph:'Write your result, observations and takeaways… (saved automatically)',already_done:'✓ You already checked off this task.',did_it:'Done · +{x} XP',do_later:'Do it later',
+  flash_n:'Flashcard · {a}/{b}',flash_hint:'Say the answer out loud, then flip the card.',tap_flip:'Tap to flip',show_answer:'Show answer',didnt_know:'Didn\'t know',knew:'Knew it',
+  correct:'Correct!',correct_is:'Correct answer: {k}',out_hearts_stop:'You\'re out of hearts — the lesson stops here.',done:'Done!',lesson_done:'Lesson complete',
+  correct_k:'correct',streak_days:'day streak',congrats_final:'Congratulations, you finished the program!',ready_client:'You\'re ready for your first dental clinic client.',
+  exam_passed:'Exam passed',unlocked_final:'Unlocked: Final exam',unlocked_week:'Unlocked: Week {n}',almost:'Almost',
+  need_min:'You need at least {k}/{n}. Your mistakes went into review — practice them and retake the exam.',score:'score',threshold_k:'pass mark',review_done:'Review done',hearts_k:'hearts',
+  left_today:'left today',round_done:'Round done',known_k:'known',fixed_k:'learned',postponed_t:'Postponed',task_done_t:'Task done',find_in_review:'You\'ll find it in the Review tab.',today_k:'today',to_exam:'To the exam',
+  ev_level:'🎉 New level: {n}',ev_goal:'🔥 Daily goal reached · {n}-{d} streak',choose_lang:'Choose language',task_lbl:'Wk {w} · Day {d}',proj_lbl:'Wk {w} · Project',hm:'{h}h {m}m'}
+};
+let LANG = 'ro';
+const t = (k, v) => { let s = (I[LANG] && I[LANG][k]) || I.ro[k] || k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+function daysWord(n) {
+  if (LANG === 'ru') { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'дня' : 'дней'; }
+  if (LANG === 'en') return 'day';
+  return n === 1 ? 'zi' : 'zile';
+}
+const hmText = secs => t('hm', {h: Math.floor(secs / 3600), m: Math.floor(secs % 3600 / 60)});
+
+/* ================= Conținut în limba aleasă ================= */
+let WEEKS, FINAL, VIDEOS, NW, W, QB, CB;
+function setLang(l) {
+  LANG = CONTENT[l] ? l : 'ro';
+  document.documentElement.lang = LANG;
+  const C = CONTENT[LANG];
+  WEEKS = C.WEEKS; FINAL = C.FINAL; VIDEOS = C.VIDEOS; NW = WEEKS.length;
+  W = {}; WEEKS.forEach(w => W[w.n] = w);
+  QB = {};
+  WEEKS.forEach(w => { w.lessons.forEach((l2, i) => l2.quiz.forEach((q, k) => QB[`w${w.n}l${i}q${k}`] = q)); w.exam.forEach((q, k) => QB[`w${w.n}e${k}`] = q); });
+  FINAL.forEach((q, k) => QB[`fe${k}`] = q);
+  CB = {}; WEEKS.forEach(w => w.cards.forEach((c, i) => CB[`w${w.n}c${i}`] = c));
+  chunkCache = {};
+}
+let chunkCache = {};
+
+/* ================= Setări joc ================= */
 const MAX_H = 5, REGEN_MIN = 240, XP = {ok:10, lesson:15, task:20, project:40, examQ:5, examPass:50, finalPass:100, review:5, card:2};
 const INTERVALS = [1, 3, 7, 14], PASS = .8, ROUND = 10;
-const NW = WEEKS.length;
-const W = {}; WEEKS.forEach(w => W[w.n] = w);
-const QB = {};
-WEEKS.forEach(w => { w.lessons.forEach((l, i) => l.quiz.forEach((q, k) => QB[`w${w.n}l${i}q${k}`] = q)); w.exam.forEach((q, k) => QB[`w${w.n}e${k}`] = q); });
-FINAL.forEach((q, k) => QB[`fe${k}`] = q);
-const CB = {}; WEEKS.forEach(w => w.cards.forEach((c, i) => CB[`w${w.n}c${i}`] = c));
 
-/* ================= Stare & salvare ================= */
+/* ================= Stare & salvare (separat pentru fiecare cont Telegram) ================= */
 const pad = n => String(n).padStart(2, '0');
 const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const today = () => dstr(new Date());
-const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return dstr(d); };
 const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
 function fresh() { return {xp:0, hearts:MAX_H, hts:Date.now(), streak:0, best:0, lastGoal:null, day:today(), dayXp:0, goal:30,
-  week:1, lesson:0, done:{}, pending:[], exam:{}, mist:{}, cards:{}, notes:{}, started:today()}; }
+  week:1, lesson:0, done:{}, pending:[], exam:{}, mist:{}, cards:{}, notes:{}, started:today(), lang:null}; }
 let S = fresh();
-const LKEY = 'targetolog_app_v1';
-const cloud = ver('6.9') && tg.CloudStorage;
+const LKEY = 'targetolog_app_v1_' + UID;          // cheie separată pe fiecare cont
+const cloud = ver('6.9') && tg.CloudStorage;        // Telegram CloudStorage e deja separat pe fiecare cont
 const cs = {
   get: k => new Promise(r => tg.CloudStorage.getItem(k, (e, v) => r(e ? null : v))),
   getMany: ks => new Promise(r => tg.CloudStorage.getItems(ks, (e, v) => r(e ? null : v))),
-  set: (k, v) => new Promise(r => tg.CloudStorage.setItem(k, v, (e) => r(!e))),
+  set: (k, v) => new Promise(r => tg.CloudStorage.setItem(k, v, e => r(!e))),
   del: ks => new Promise(r => ks.length ? tg.CloudStorage.removeItems(ks, () => r()) : r())
 };
 let lastChunks = 0;
@@ -269,23 +399,24 @@ function regen() {
   if (S.hearts >= MAX_H) S.hts = now;
 }
 function rollDay() {
-  const t = today();
-  if (S.day !== t) { S.day = t; S.dayXp = 0; }
-  if (S.lastGoal && daysBetween(S.lastGoal, t) > 1) S.streak = 0;
+  const d = today();
+  if (S.day !== d) { S.day = d; S.dayXp = 0; }
+  if (S.lastGoal && daysBetween(S.lastGoal, d) > 1) S.streak = 0;
 }
 function addXp(n) {
   rollDay();
   const lv = level(S.xp);
   S.xp += n; S.dayXp += n;
-  if (level(S.xp) > lv) EV.push(`🎉 Nivel nou: ${level(S.xp)}`);
-  const t = today();
-  if (S.dayXp >= S.goal && S.lastGoal !== t) {
+  if (level(S.xp) > lv) EV.push(['ev_level', {n: level(S.xp)}]);
+  const d = today();
+  if (S.dayXp >= S.goal && S.lastGoal !== d) {
     S.streak = S.lastGoal === addDays(-1) ? S.streak + 1 : 1;
-    S.lastGoal = t; S.best = Math.max(S.best, S.streak);
-    EV.push(`🔥 Obiectiv atins · ${S.streak} ${S.streak === 1 ? 'zi' : 'zile'} la rând`);
+    S.lastGoal = d; S.best = Math.max(S.best, S.streak);
+    EV.push(['ev_goal', null]);
   }
   save();
 }
+const evText = e => e[0] === 'ev_goal' ? t('ev_goal', {n: S.streak, d: daysWord(S.streak)}) : t(e[0], e[1]);
 function loseHeart() { if (S.hearts >= MAX_H) S.hts = Date.now(); S.hearts = Math.max(0, S.hearts - 1); save(); }
 const dueMist = () => Object.keys(S.mist).filter(q => QB[q] && S.mist[q].due <= today());
 function nodeState(w, i) {
@@ -297,16 +428,18 @@ function finalState() { return S.week > NW + 1 ? 'done' : S.week === NW + 1 ? 'c
 function nextInfo() {
   const w = S.week, l = S.lesson;
   if (w <= NW) {
-    if (l <= 4) return {kind:'lesson', w, i:l, title:W[w].lessons[l].t, sub:`Săptămâna ${w} · Ziua ${l + 1}`};
-    if (l === 5) return {kind:'project', w, title:W[w].project.t, sub:`Săptămâna ${w} · Proiect`};
-    return {kind:'exam', w, title:'Examenul săptămânii', sub:`Săptămâna ${w} · prag 80%`};
+    if (l <= 4) return {kind:'lesson', w, i:l, title:W[w].lessons[l].t, sub:t('next_lesson', {w, d:l + 1})};
+    if (l === 5) return {kind:'project', w, title:W[w].project.t, sub:t('next_project', {w})};
+    return {kind:'exam', w, title:t('week_exam'), sub:t('next_exam', {w})};
   }
-  if (w === NW + 1) return {kind:'final', title:'Examenul final', sub:'Toate cele 8 săptămâni'};
-  return {kind:'end', title:'Program terminat', sub:'Continuă cu repetarea'};
+  if (w === NW + 1) return {kind:'final', title:t('final_exam'), sub:t('all_weeks')};
+  return {kind:'end', title:t('program_done'), sub:t('keep_reviewing')};
 }
 function overallPct() { const tot = NW * 7 + 1; const d = S.week <= NW ? (S.week - 1) * 7 + S.lesson : S.week === NW + 1 ? NW * 7 : tot; return Math.round(d / tot * 100); }
-const taskLabel = tid => { const m = tid.match(/^w(\d+)(?:l(\d+)|p)$/); return m[2] !== undefined ? `Săpt. ${m[1]} · Ziua ${+m[2] + 1}` : `Săpt. ${m[1]} · Proiect`; };
-const taskHtml = tid => { const m = tid.match(/^w(\d+)(?:l(\d+)|p)$/); return m[2] !== undefined ? W[+m[1]].lessons[+m[2]].task : W[+m[1]].project.html; };
+const parseTid = tid => { const m = tid.match(/^w(\d+)(?:l(\d+)|p)$/); return {w:+m[1], l:m[2] !== undefined ? +m[2] : null}; };
+const taskLabel = tid => { const p = parseTid(tid); return p.l !== null ? t('task_lbl', {w:p.w, d:p.l + 1}) : t('proj_lbl', {w:p.w}); };
+const taskTitle = tid => { const p = parseTid(tid); return p.l !== null ? W[p.w].lessons[p.l].t : W[p.w].project.t; };
+const taskHtml = tid => { const p = parseTid(tid); return p.l !== null ? W[p.w].lessons[p.l].task : W[p.w].project.html; };
 
 /* ================= UI helpers ================= */
 const $ = id => document.getElementById(id);
@@ -317,7 +450,6 @@ const P = {
   bolt:'<path d="M13.5 2 4.5 13.5h6.2L9.8 22l9.2-12h-6.3z"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   lock:'<path d="M7 10V7.5a5 5 0 0 1 10 0V10h.5A1.5 1.5 0 0 1 19 11.5v8A1.5 1.5 0 0 1 17.5 21h-11A1.5 1.5 0 0 1 5 19.5v-8A1.5 1.5 0 0 1 6.5 10zm2 0h6V7.5a3 3 0 0 0-6 0z"/>',
-  book:'<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H11v16H5.5A1.5 1.5 0 0 0 4 20.5zM20 4.5A1.5 1.5 0 0 0 18.5 3H13v16h5.5a1.5 1.5 0 0 1 1.5 1.5z"/>',
   star:'<path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/>',
   hammer:'<path d="M14.5 3l6.5 6.5-2.3 2.3-1.6-1.6-1.4 1.4-2.2-2.2L5.3 17.6a1.6 1.6 0 0 1-2.3-2.3l8.2-8.2-1-1z"/>',
   trophy:'<path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z"/>',
@@ -332,7 +464,7 @@ const P = {
   doc:'<path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V8h4.5zM8 12h8v1.8H8zm0 4h8v1.8H8z"/>',
   chev:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   warn:'<path d="M12 2.5 1.5 21h21zM11 9h2v6h-2zm0 8h2v2h-2z"/>',
-  target:'<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 4a6 6 0 1 1-6 6 6 6 0 0 1 6-6zm0 3.5a2.5 2.5 0 1 0 2.5 2.5A2.5 2.5 0 0 0 12 9.5z"/>',
+  globe:'<path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm6.9 9h-3a15.7 15.7 0 0 0-1.3-5.6A8 8 0 0 1 18.9 11zM12 4c.9 1.2 1.8 3.5 2 7h-4c.2-3.5 1.1-5.8 2-7zM9.4 5.4A15.7 15.7 0 0 0 8.1 11h-3a8 8 0 0 1 4.3-5.6zM5.1 13h3a15.7 15.7 0 0 0 1.3 5.6A8 8 0 0 1 5.1 13zM12 20c-.9-1.2-1.8-3.5-2-7h4c-.2 3.5-1.1 5.8-2 7zm2.6-1.4a15.7 15.7 0 0 0 1.3-5.6h3a8 8 0 0 1-4.3 5.6z"/>',
   trash:'<path d="M9 3h6l1 2h4v2H4V5h4zM6 8h12l-1 13H7z"/>'
 };
 const ico = (n, s = 22, st = '') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" style="${st}">${P[n]}</svg>`;
@@ -340,28 +472,39 @@ function ring(p, size = 64, sw = 7, color = 'var(--orange)', inner = '') {
   const r = (size - sw) / 2, c = 2 * Math.PI * r, o = c * (1 - Math.max(0, Math.min(1, p)));
   return `<div style="position:relative;width:${size}px;height:${size}px;flex-shrink:0"><svg width="${size}" height="${size}" style="transform:rotate(-90deg)"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--fill)" stroke-width="${sw}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}" style="transition:stroke-dashoffset .6s"/></svg><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700">${inner}</div></div>`;
 }
+function avatar(size) {
+  const ph = USER && USER.photo_url;
+  const ini = (userName().replace('@', '')[0] || '?').toUpperCase();
+  return ph ? `<img src="${esc(ph)}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;flex-shrink:0">`
+    : `<div style="width:${size}px;height:${size}px;border-radius:50%;background:linear-gradient(135deg,#0A84FF,#5E5CE6);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(size * .42)}px;flex-shrink:0">${esc(ini)}</div>`;
+}
 let toastT;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
 function sheet(html) { $('sheet').innerHTML = '<div class="grab"></div>' + html; $('sheet').classList.add('on'); $('dim').classList.add('on'); }
 function closeSheet() { $('sheet').classList.remove('on'); $('dim').classList.remove('on'); }
-$('dim').onclick = closeSheet;
+$('dim').onclick = () => { if (!S.lang) return; closeSheet(); };
+function langSheet(first) {
+  const cur = S.lang || LANG;
+  sheet(`<div style="text-align:center;color:var(--blue);margin:4px 0 8px">${ico('globe', 40, 'margin:0 auto')}</div><h3 style="text-align:center">${first ? 'Alege limba · Выбери язык · Choose language' : t('choose_lang')}</h3><div class="meta" style="text-align:center">${first && userName() ? esc(t('hello', {n:userName()})) : ''}</div>
+    <div class="list">${Object.entries(LANGS).map(([k, n]) => `<button class="row" data-lang="${k}"><div class="tx"><b>${n}</b></div>${cur === k ? `<span style="color:var(--blue)">${ico('check', 20)}</span>` : ''}</button>`).join('')}</div>`);
+}
 
 /* ================= Taburi ================= */
 let tab = 'learn';
 function renderTabs() {
   const due = dueMist().length;
-  const t = [['learn', 'path', 'Învață'], ['review', 'repeat', 'Repetă'], ['profile', 'person', 'Profil']];
-  $('tabs').innerHTML = t.map(([k, i, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${ico(i, 26)}${k === 'review' && due ? `<span class="badge">${due}</span>` : ''}<span>${n}</span></button>`).join('');
+  const tb = [['learn', 'path', t('tab_learn')], ['review', 'repeat', t('tab_review')], ['profile', 'person', t('tab_profile')]];
+  $('tabs').innerHTML = tb.map(([k, i, n]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${ico(i, 26)}${k === 'review' && due ? `<span class="badge">${due}</span>` : ''}<span>${n}</span></button>`).join('');
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; hap('light'); tab = b.dataset.tab; render(true); });
-function headerPills() {
-  return `<div class="pills"><div class="pill o">${ico('flame', 18)}<span>${S.streak}</span></div><div class="pill r">${ico('heart', 18)}<span>${S.hearts}</span></div><div class="pill b">${ico('bolt', 18)}<span>${S.xp}</span></div></div>`;
+function header() {
+  const nm = userName();
+  return `<div class="top"><div style="color:var(--label2);font-size:15px;font-weight:500">${esc(nm ? t('hello', {n:nm}) : t('hello0'))}</div><div class="pills"><div class="pill o">${ico('flame', 18)}<span>${S.streak}</span></div><div class="pill r">${ico('heart', 18)}<span>${S.hearts}</span></div><div class="pill b">${ico('bolt', 18)}<span>${S.xp}</span></div></div></div>`;
 }
 function render(top) {
   regen(); rollDay();
   renderTabs();
-  const v = $('view');
-  v.innerHTML = '<div class="wrap fade">' + (tab === 'learn' ? learnView() : tab === 'review' ? reviewView() : profileView()) + '</div>';
+  $('view').innerHTML = '<div class="wrap fade">' + (tab === 'learn' ? learnView() : tab === 'review' ? reviewView() : profileView()) + '</div>';
   if (top) window.scrollTo(0, 0);
   if (tab === 'learn') { const c = document.querySelector('.node.cur'); if (c && top !== false && c.getBoundingClientRect().top > innerHeight * .75) setTimeout(() => c.scrollIntoView({block:'center', behavior:'smooth'}), 60); }
 }
@@ -369,56 +512,56 @@ function render(top) {
 /* ================= Învață ================= */
 function learnView() {
   const nx = nextInfo();
-  let h = `<div class="top"><div></div>${headerPills()}</div><div class="title">Învață</div>`;
-  h += `<div class="card"><div class="goal">${ring(S.dayXp / S.goal, 64, 7, 'var(--orange)', `<span style="color:var(--orange)">${ico('flame', 24)}</span>`)}<div style="flex:1"><div class="t1">Obiectiv zilnic</div><div class="t2">${Math.min(S.dayXp, S.goal)} din ${S.goal} XP · ${overallPct()}% din program</div></div></div>
-    <button class="btn mt" data-act="next">${nx.kind === 'end' ? 'Repetă materia' : 'Continuă'}</button><div class="note" style="text-align:center">${esc(nx.sub)} — ${esc(nx.title)}</div></div>`;
+  let h = header() + `<div class="title">${t('tab_learn')}</div>`;
+  h += `<div class="card"><div class="goal">${ring(S.dayXp / S.goal, 64, 7, 'var(--orange)', `<span style="color:var(--orange)">${ico('flame', 24)}</span>`)}<div style="flex:1"><div class="t1">${t('daily_goal')}</div><div class="t2">${t('goal_line', {a:Math.min(S.dayXp, S.goal), b:S.goal, p:overallPct()})}</div></div></div>
+    <button class="btn mt" data-act="next">${nx.kind === 'end' ? t('review_material') : t('continue')}</button><div class="note" style="text-align:center">${esc(nx.sub)} — ${esc(nx.title)}</div></div>`;
   const off = [0, 56, 84, 56, 0, -56, -84, -56];
   WEEKS.forEach(w => {
     const n = w.n, st = n < S.week ? 'done' : n === S.week ? '' : 'lock';
     const pct = n < S.week ? 1 : n === S.week ? S.lesson / 7 : 0;
-    h += `<div class="wk"><div class="wkh ${st}"><div class="n">${st === 'done' ? ico('check', 20) : n}</div><div style="flex:1;min-width:0"><div class="ss">SĂPTĂMÂNA ${n}</div><div class="tt">${esc(w.title)}</div><div class="prog"><i style="width:${pct * 100}%"></i></div></div></div><div class="nodes">`;
+    h += `<div class="wk"><div class="wkh ${st}"><div class="n">${st === 'done' ? ico('check', 20) : n}</div><div style="flex:1;min-width:0"><div class="ss">${t('week_up', {n})}</div><div class="tt">${esc(w.title)}</div><div class="prog"><i style="width:${pct * 100}%"></i></div></div></div><div class="nodes">`;
     for (let i = 0; i < 7; i++) {
       const s = nodeState(n, i);
       const icon = s === 'lock' ? ico('lock', 24) : i === 5 ? ico('hammer', 28) : i === 6 ? ico('trophy', 28) : s === 'done' ? ico('check', 30) : ico('star', 30);
-      h += `<button class="node ${s} ${i === 6 ? 'gold' : ''}" style="left:${off[(i + n) % 8]}px" data-node="${n}:${i}">${s === 'cur' ? '<span class="lbl">START</span>' : ''}${icon}</button>`;
+      h += `<button class="node ${s} ${i === 6 ? 'gold' : ''}" style="left:${off[(i + n) % 8]}px" data-node="${n}:${i}">${s === 'cur' ? `<span class="lbl">${t('start_lbl')}</span>` : ''}${icon}</button>`;
     }
     h += `</div></div>`;
   });
   const fs = finalState();
-  h += `<div class="wk"><div class="wkh ${fs === 'done' ? 'done' : fs === 'lock' ? 'lock' : ''}"><div class="n">${ico('grad', 22)}</div><div><div class="ss">FINAL</div><div class="tt">Examenul final</div></div></div><div class="nodes"><button class="node ${fs} gold" data-node="final">${fs === 'cur' ? '<span class="lbl">START</span>' : ''}${fs === 'lock' ? ico('lock', 24) : ico('grad', 30)}</button></div></div>`;
+  h += `<div class="wk"><div class="wkh ${fs === 'done' ? 'done' : fs === 'lock' ? 'lock' : ''}"><div class="n">${ico('grad', 22)}</div><div><div class="ss">${t('final_up')}</div><div class="tt">${t('final_exam')}</div></div></div><div class="nodes"><button class="node ${fs} gold" data-node="final">${fs === 'cur' ? `<span class="lbl">${t('start_lbl')}</span>` : ''}${fs === 'lock' ? ico('lock', 24) : ico('grad', 30)}</button></div></div>`;
   return h;
 }
 function nodeSheet(key) {
   hap('light');
   if (key === 'final') {
-    const s = finalState(); const b = S.exam.final;
-    return sheet(`<h3>Examenul final</h3><div class="meta">${FINAL.length} întrebări din tot programul · prag 80%${b ? ` · cel mai bun: ${b[0]}/${b[1]}` : ''}</div>` +
-      (s === 'lock' ? `<button class="btn" disabled>${ico('lock', 18)} Se deblochează după săptămâna ${NW}</button>` : `<button class="btn" data-act="exam:final">${s === 'done' ? 'Reia examenul' : 'Începe examenul'}</button>`));
+    const s = finalState(), b = S.exam.final;
+    return sheet(`<h3>${t('final_exam')}</h3><div class="meta">${t('final_meta', {n:FINAL.length})}${b ? ' · ' + t('best', {a:b[0], b:b[1]}) : ''}</div>` +
+      (s === 'lock' ? `<button class="btn" disabled>${ico('lock', 18)} ${t('unlocks_after', {n:NW})}</button>` : `<button class="btn" data-act="exam:final">${s === 'done' ? t('retake') : t('start_exam')}</button>`));
   }
   const [n, i] = key.split(':').map(Number), s = nodeState(n, i), w = W[n];
-  let t, meta, act;
-  if (i <= 4) { const l = w.lessons[i]; const v = (VIDEOS[`${n}-${i}`] || []).length; t = l.t; meta = `Ziua ${i + 1} · ${l.time} · ${l.quiz.length} întrebări${v ? ` · ${v} video` : ''}`; act = `lesson:${n}:${i}`; }
-  else if (i === 5) { t = w.project.t; meta = `Proiect de weekend · ${w.project.time}`; act = `project:${n}`; }
-  else { const b = S.exam[n]; t = 'Examenul săptămânii'; meta = `${w.exam.length} întrebări · prag 80%${b ? ` · cel mai bun: ${b[0]}/${b[1]}` : ''}`; act = `exam:${n}`; }
-  const label = s === 'done' ? (i === 6 ? 'Reia examenul' : 'Repetă') : 'Începe';
-  sheet(`<div class="eyebrow">Săptămâna ${n}</div><h3>${esc(t)}</h3><div class="meta">${esc(meta)}</div>` +
-    (s === 'lock' ? `<button class="btn" disabled>${ico('lock', 18)} Termină pașii anteriori</button>` : `<button class="btn" data-act="${act}">${label}</button>`));
+  let ti, meta, act;
+  if (i <= 4) { const l = w.lessons[i], v = (VIDEOS[`${n}-${i}`] || []).length; ti = l.t; meta = t('lesson_meta', {d:i + 1, t:l.time, q:l.quiz.length}) + (v ? ' · ' + t('video_n', {n:v}) : ''); act = `lesson:${n}:${i}`; }
+  else if (i === 5) { ti = w.project.t; meta = t('project_meta', {t:w.project.time}); act = `project:${n}`; }
+  else { const b = S.exam[n]; ti = t('week_exam'); meta = t('exam_meta', {n:w.exam.length}) + (b ? ' · ' + t('best', {a:b[0], b:b[1]}) : ''); act = `exam:${n}`; }
+  const label = s === 'done' ? (i === 6 ? t('retake') : t('repeat')) : t('start');
+  sheet(`<div class="eyebrow">${t('week_n', {n})}</div><h3>${esc(ti)}</h3><div class="meta">${esc(meta)}</div>` +
+    (s === 'lock' ? `<button class="btn" disabled>${ico('lock', 18)} ${t('finish_prev')}</button>` : `<button class="btn" data-act="${act}">${label}</button>`));
 }
 
 /* ================= Repetă ================= */
 function reviewView() {
   const due = dueMist().length, tot = Object.keys(S.mist).length;
   const top = Math.min(S.week, NW);
-  const cardIds = Object.keys(CB).filter(c => +c.match(/^w(\d+)/)[1] <= top);
-  const cDue = cardIds.filter(c => S.cards[c] && S.cards[c].due <= today()).length, cNew = cardIds.filter(c => !S.cards[c]).length;
+  const ids = Object.keys(CB).filter(c => +c.match(/^w(\d+)/)[1] <= top);
+  const cDue = ids.filter(c => S.cards[c] && S.cards[c].due <= today()).length, cNew = ids.filter(c => !S.cards[c]).length;
   const fixed = Object.values(S.cards).filter(c => c.box >= 3).length;
-  let h = `<div class="top"><div></div>${headerPills()}</div><div class="title">Repetă</div>`;
-  h += `<div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="row" style="padding:0;width:auto"><div class="ic" style="background:var(--red);width:44px;height:44px;border-radius:12px">${ico('repeat', 24)}</div></div><div style="flex:1"><div style="font-weight:600">Greșelile mele</div><div class="t2" style="color:var(--label2);font-size:15px">${due} de repetat azi · ${tot} în total</div></div></div>
-    <div class="note">Fiecare răspuns corect îți dă înapoi o inimă. Greșelile revin după 1, 3, 7 și 14 zile.</div><button class="btn mt" data-act="review">${due ? 'Repetă acum' : 'Antrenament liber'}</button></div>`;
-  h += `<div class="card"><div style="display:flex;gap:14px;align-items:center"><div class="ic" style="background:var(--purple);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff">${ico('cards', 24)}</div><div style="flex:1"><div style="font-weight:600">Flashcards</div><div style="color:var(--label2);font-size:15px">${cDue} de repetat · ${cNew} noi · ${fixed} fixate</div></div></div><button class="btn mt" style="background:var(--purple)" data-act="cards">Începe</button></div>`;
-  h += `<div class="sec">Taskuri amânate</div>`;
-  if (!S.pending.length) h += `<div class="list"><div class="empty">Nu ai taskuri amânate 👏</div></div>`;
-  else h += `<div class="list">${S.pending.map(t => `<button class="row" data-task="${t}"><div class="ic" style="background:var(--orange)">${ico('hammer', 18)}</div><div class="tx"><b>${taskLabel(t)}</b><small>${esc((t.endsWith('p') ? W[+t.match(/\d+/)[0]].project.t : W[+t.match(/w(\d+)/)[1]].lessons[+t.match(/l(\d+)/)[1]].t))}</small></div><span class="chev">${ico('chev', 16)}</span></button>`).join('')}</div>`;
+  let h = header() + `<div class="title">${t('tab_review')}</div>`;
+  h += `<div class="card"><div style="display:flex;gap:14px;align-items:center"><div style="background:var(--red);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff">${ico('repeat', 24)}</div><div style="flex:1"><div style="font-weight:600">${t('my_mistakes')}</div><div style="color:var(--label2);font-size:15px">${t('mist_line', {a:due, b:tot})}</div></div></div>
+    <div class="note">${t('mist_note')}</div><button class="btn mt" data-act="review">${due ? t('review_now') : t('free_practice')}</button></div>`;
+  h += `<div class="card"><div style="display:flex;gap:14px;align-items:center"><div style="background:var(--purple);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff">${ico('cards', 24)}</div><div style="flex:1"><div style="font-weight:600">${t('flashcards')}</div><div style="color:var(--label2);font-size:15px">${t('cards_line', {a:cDue, b:cNew, c:fixed})}</div></div></div><button class="btn mt" style="background:var(--purple)" data-act="cards">${t('start')}</button></div>`;
+  h += `<div class="sec">${t('postponed')}</div>`;
+  if (!S.pending.length) h += `<div class="list"><div class="empty">${t('no_postponed')}</div></div>`;
+  else h += `<div class="list">${S.pending.map(x => `<button class="row" data-task="${x}"><div class="ic" style="background:var(--orange)">${ico('hammer', 18)}</div><div class="tx"><b>${taskLabel(x)}</b><small>${esc(taskTitle(x))}</small></div><span class="chev">${ico('chev', 16)}</span></button>`).join('')}</div>`;
   return h;
 }
 
@@ -426,30 +569,33 @@ function reviewView() {
 function profileView() {
   const lv = level(S.xp), lo = 50 * (lv - 1) ** 2, hi = 50 * lv ** 2;
   const fixed = Object.values(S.cards).filter(c => c.box >= 3).length;
-  let hs = '';
-  if (S.hearts < MAX_H) { const s = Math.max(0, REGEN_MIN * 60 - (Date.now() - S.hts) / 1000); hs = `+1 în ${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m`; }
-  let h = `<div class="top"><div></div>${headerPills()}</div><div class="title">Profil</div>`;
-  h += `<div class="card" style="display:flex;gap:16px;align-items:center">${ring((S.xp - lo) / Math.max(hi - lo, 1), 76, 8, 'var(--blue)', `<span style="font-size:24px">${lv}</span>`)}<div><div style="font-weight:700;font-size:20px">Nivel ${lv}</div><div style="color:var(--label2);font-size:15px">${S.xp} / ${hi} XP până la nivelul ${lv + 1}</div></div></div>`;
+  const hs = S.hearts < MAX_H ? t('heart_in', {h:Math.floor(Math.max(0, REGEN_MIN * 60 - (Date.now() - S.hts) / 1000) / 3600), m:Math.floor(Math.max(0, REGEN_MIN * 60 - (Date.now() - S.hts) / 1000) % 3600 / 60)}) : t('hearts_full');
+  let h = header() + `<div class="title">${t('tab_profile')}</div>`;
+  if (USER) h += `<div class="card" style="display:flex;gap:14px;align-items:center">${avatar(56)}<div style="min-width:0"><div style="font-weight:700;font-size:19px">${esc([USER.first_name, USER.last_name].filter(Boolean).join(' '))}</div>${USER.username ? `<div style="color:var(--label2);font-size:15px">@${esc(USER.username)}</div>` : ''}</div></div>`;
+  h += `<div class="card" style="display:flex;gap:16px;align-items:center">${ring((S.xp - lo) / Math.max(hi - lo, 1), 76, 8, 'var(--blue)', `<span style="font-size:24px">${lv}</span>`)}<div><div style="font-weight:700;font-size:20px">${t('level', {n:lv})}</div><div style="color:var(--label2);font-size:15px">${t('xp_to', {a:S.xp, b:hi, c:lv + 1})}</div></div></div>`;
   h += `<div class="grid">
-    <div class="stat"><div class="v" style="color:var(--orange)">${ico('flame', 24)}<span style="color:var(--label)">${S.streak}</span></div><div class="k">Zile la rând · record ${S.best}</div></div>
-    <div class="stat"><div class="v" style="color:var(--red)">${ico('heart', 24)}<span style="color:var(--label)">${S.hearts}/${MAX_H}</span></div><div class="k">${hs || 'Inimi pline'}</div></div>
-    <div class="stat"><div class="v">${overallPct()}%</div><div class="k">Din program</div></div>
-    <div class="stat"><div class="v">${fixed}<span style="font-size:15px;color:var(--label2);font-weight:500">/${Object.keys(CB).length}</span></div><div class="k">Cartonașe fixate</div></div></div>`;
+    <div class="stat"><div class="v" style="color:var(--orange)">${ico('flame', 24)}<span style="color:var(--label)">${S.streak}</span></div><div class="k">${t('streak_k', {n:S.best})}</div></div>
+    <div class="stat"><div class="v" style="color:var(--red)">${ico('heart', 24)}<span style="color:var(--label)">${S.hearts}/${MAX_H}</span></div><div class="k">${hs}</div></div>
+    <div class="stat"><div class="v">${overallPct()}%</div><div class="k">${t('of_program')}</div></div>
+    <div class="stat"><div class="v">${fixed}<span style="font-size:15px;color:var(--label2);font-weight:500">/${Object.keys(CB).length}</span></div><div class="k">${t('cards_fixed')}</div></div></div>`;
   const ex = Object.entries(S.exam).sort((a, b) => (a[0] === 'final') - (b[0] === 'final') || a[0] - b[0]);
-  h += `<div class="sec">Examene</div><div class="list">${ex.length ? ex.map(([k, v]) => `<div class="row"><div class="ic" style="background:${v[0] >= Math.ceil(PASS * v[1]) ? 'var(--green)' : 'var(--label3)'}">${ico(k === 'final' ? 'grad' : 'trophy', 18)}</div><div class="tx"><b>${k === 'final' ? 'Examenul final' : 'Săptămâna ' + k}</b></div><div class="rt">${v[0]}/${v[1]}</div></div>`).join('') : '<div class="empty">Încă niciun examen dat</div>'}</div>`;
-  h += `<div class="sec">Obiectiv zilnic</div><div class="card" style="padding:12px"><div class="seg">${[20, 30, 50, 80].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}">${g} XP</button>`).join('')}</div><div class="note" style="text-align:center">O lecție completă ≈ 60–80 XP</div></div>`;
-  h += `<div class="sec">Date</div><div class="list">
-    ${ver('8.0') && tg.addToHomeScreen ? `<button class="row" data-act="home"><div class="ic" style="background:var(--green)">${ico('star', 18)}</div><div class="tx"><b>Adaugă pe ecranul principal</b><small id="homest">${window.__homeSt === 'added' ? 'Deja adăugată ✓' : 'Deschizi aplicația direct, ca pe oricare alta'}</small></div><span class="chev">${ico('chev', 16)}</span></button>` : ''}
-    <button class="row" data-act="caiet"><div class="ic" style="background:var(--blue)">${ico('doc', 18)}</div><div class="tx"><b>Caietul de lucru</b><small>${Object.keys(S.notes).length} notițe · copiază sau exportă</small></div><span class="chev">${ico('chev', 16)}</span></button>
-    <button class="row" data-act="reset"><div class="ic" style="background:var(--red)">${ico('trash', 18)}</div><div class="tx"><b style="color:var(--red)">Resetează progresul</b></div></button></div>`;
-  h += `<div class="note" style="text-align:center;margin-top:18px">${inTG ? (cloud ? 'Progresul se salvează în contul tău Telegram' : 'Progresul se salvează pe acest dispozitiv') : 'Mod previzualizare — progresul se salvează în browser'}</div>`;
+  h += `<div class="sec">${t('exams')}</div><div class="list">${ex.length ? ex.map(([k, v]) => `<div class="row"><div class="ic" style="background:${v[0] >= Math.ceil(PASS * v[1]) ? 'var(--green)' : 'var(--label3)'}">${ico(k === 'final' ? 'grad' : 'trophy', 18)}</div><div class="tx"><b>${k === 'final' ? t('final_exam') : t('week_n', {n:k})}</b></div><div class="rt">${v[0]}/${v[1]}</div></div>`).join('') : `<div class="empty">${t('no_exams')}</div>`}</div>`;
+  h += `<div class="sec">${t('language')}</div><div class="card" style="padding:12px"><div class="seg">${Object.keys(LANGS).map(k => `<button class="${LANG === k ? 'on' : ''}" data-lang="${k}">${k.toUpperCase()} · ${LANGS[k]}</button>`).join('')}</div></div>`;
+  h += `<div class="sec">${t('daily_goal')}</div><div class="card" style="padding:12px"><div class="seg">${[20, 30, 50, 80].map(g => `<button class="${S.goal === g ? 'on' : ''}" data-goal="${g}">${g} XP</button>`).join('')}</div><div class="note" style="text-align:center">${t('lesson_xp')}</div></div>`;
+  h += `<div class="sec">${t('data')}</div><div class="list">
+    ${ver('8.0') && tg.addToHomeScreen ? `<button class="row" data-act="home"><div class="ic" style="background:var(--green)">${ico('star', 18)}</div><div class="tx"><b>${t('home_add')}</b><small id="homest">${window.__homeSt === 'added' ? t('home_done') : t('home_sub')}</small></div><span class="chev">${ico('chev', 16)}</span></button>` : ''}
+    <button class="row" data-act="caiet"><div class="ic" style="background:var(--blue)">${ico('doc', 18)}</div><div class="tx"><b>${t('notebook')}</b><small>${t('notes_line', {n:Object.keys(S.notes).length})}</small></div><span class="chev">${ico('chev', 16)}</span></button>
+    <button class="row" data-act="reset"><div class="ic" style="background:var(--red)">${ico('trash', 18)}</div><div class="tx"><b style="color:var(--red)">${t('reset')}</b></div></button></div>`;
+  h += `<div class="note" style="text-align:center;margin-top:18px">${inTG ? (cloud ? t('saved_cloud') : t('saved_device')) : t('saved_preview')}</div>`;
   return h;
 }
 function caietText() {
-  let t = 'CAIETUL MEU — Targetolog Stomatologie\n';
-  WEEKS.forEach(w => { const items = w.lessons.map((l, i) => [`w${w.n}l${i}`, `Ziua ${i + 1}: ${l.t}`]).concat([[`w${w.n}p`, `Proiect: ${w.project.t}`]]).filter(x => S.notes[x[0]]);
-    if (items.length) { t += `\n=== SĂPTĂMÂNA ${w.n}: ${w.title} ===\n`; items.forEach(([k, l]) => t += `\n--- ${l}\n${S.notes[k]}\n`); } });
-  return t;
+  let s = t('caiet_title') + '\n';
+  WEEKS.forEach(w => {
+    const items = w.lessons.map((l, i) => [`w${w.n}l${i}`, `${t('caiet_day', {d:i + 1})}: ${l.t}`]).concat([[`w${w.n}p`, `${t('caiet_proj')}: ${w.project.t}`]]).filter(x => S.notes[x[0]]);
+    if (items.length) { s += `\n=== ${t('caiet_week', {n:w.n})}: ${w.title} ===\n`; items.forEach(([k, l]) => s += `\n--- ${l}\n${S.notes[k]}\n`); }
+  });
+  return s;
 }
 async function copy(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {
@@ -458,9 +604,10 @@ async function copy(text) {
   }
 }
 
-/* ================= Player (lecții, examene, repetare, cartonașe) ================= */
-let R = null; // sesiunea curentă
+/* ================= Player ================= */
+let R = null;
 function chunks(html) {
+  if (chunkCache[html]) return chunkCache[html];
   const d = document.createElement('div'); d.innerHTML = html;
   const out = []; let cur = '', len = 0;
   [...d.childNodes].forEach(n => {
@@ -472,15 +619,12 @@ function chunks(html) {
     cur += h; len += l;
   });
   if (cur) out.push(cur);
-  return out.length ? out : [html];
+  return (chunkCache[html] = out.length ? out : [html]);
 }
-function openPlayer() {
-  $('player').classList.add('on'); document.body.style.overflow = 'hidden';
-  if (ver('6.1')) { tg.BackButton.show(); }
-}
+function openPlayer() { $('player').classList.add('on'); document.body.style.overflow = 'hidden'; if (ver('6.1')) tg.BackButton.show(); }
 function closePlayer(force) {
   if (!force && R && R.dirty && !R.finished) {
-    sheet(`<h3>Ieși din lecție?</h3><div class="meta">Progresul din această sesiune se pierde (XP-ul câștigat rămâne).</div><button class="btn red" data-act="quit">Ieși</button><button class="btn plain" data-act="sheetclose">Continuă lecția</button>`);
+    sheet(`<h3>${t('quit_q')}</h3><div class="meta">${t('quit_desc')}</div><button class="btn red" data-act="quit">${t('quit')}</button><button class="btn plain" data-act="sheetclose">${t('keep')}</button>`);
     return;
   }
   closeSheet();
@@ -488,18 +632,18 @@ function closePlayer(force) {
   if (ver('6.1')) tg.BackButton.hide();
   R = null; flush(); render(false);
 }
-if (inTG && ver('6.1')) tg.BackButton.onClick(() => { if ($('sheet').classList.contains('on')) closeSheet(); else if (R) closePlayer(); });
+if (inTG && ver('6.1')) tg.BackButton.onClick(() => { if ($('sheet').classList.contains('on')) { if (S.lang) closeSheet(); } else if (R) closePlayer(); });
 
 function startLesson(w, i) {
   regen();
   if (S.hearts <= 0) return noHearts();
   const l = W[w].lessons[i];
-  const steps = chunks(l.th).map(h => ({t:'theory', h}));
+  const steps = chunks(l.th).map((h, k) => ({t:'theory', k}));
   if ((VIDEOS[`${w}-${i}`] || []).length) steps.push({t:'video'});
   steps.push({t:'mist'});
   l.quiz.forEach((q, k) => steps.push({t:'q', id:`w${w}l${i}q${k}`}));
   steps.push({t:'task', tid:`w${w}l${i}`});
-  R = {kind:'lesson', w, i, steps, s:0, ok:0, nq:l.quiz.length, xp0:S.xp, ev0:EV.length, replay:nodeState(w, i) !== 'cur'};
+  R = {kind:'lesson', w, i, steps, s:0, ok:0, nq:l.quiz.length, xp0:S.xp, replay:nodeState(w, i) !== 'cur'};
   closeSheet(); openPlayer(); step();
 }
 function startExam(w) {
@@ -507,21 +651,15 @@ function startExam(w) {
   R = {kind:'exam', w, steps:[{t:'intro'}].concat(qs.map(id => ({t:'q', id}))), s:0, ok:0, nq:qs.length, xp0:S.xp};
   closeSheet(); openPlayer(); step();
 }
-function startProject(w) {
-  R = {kind:'project', w, steps:[{t:'task', tid:`w${w}p`}], s:0, xp0:S.xp};
-  closeSheet(); openPlayer(); step();
-}
-function startTask(tid) {
-  R = {kind:'task', steps:[{t:'task', tid}], s:0, xp0:S.xp};
-  closeSheet(); openPlayer(); step();
-}
+function startProject(w) { R = {kind:'project', w, steps:[{t:'task', tid:`w${w}p`}], s:0, xp0:S.xp}; closeSheet(); openPlayer(); step(); }
+function startTask(tid) { R = {kind:'task', steps:[{t:'task', tid}], s:0, xp0:S.xp}; closeSheet(); openPlayer(); step(); }
 function learnedQ() { const o = []; WEEKS.forEach(w => w.lessons.forEach((l, i) => { if (nodeState(w.n, i) === 'done') l.quiz.forEach((_, k) => o.push(`w${w.n}l${i}q${k}`)); })); return o; }
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function startReview() {
   let q = dueMist();
   if (!q.length) q = Object.keys(S.mist).filter(k => QB[k]).sort((a, b) => S.mist[a].due < S.mist[b].due ? -1 : 1);
   if (!q.length) q = shuffle(learnedQ()).slice(0, ROUND);
-  if (!q.length) return toast('Termină prima lecție ca să ai ce repeta');
+  if (!q.length) return toast(t('nothing_review'));
   q = shuffle(q).slice(0, ROUND);
   R = {kind:'review', steps:q.map(id => ({t:'q', id})), s:0, ok:0, nq:q.length, xp0:S.xp};
   openPlayer(); step();
@@ -531,63 +669,61 @@ function startCards() {
   const ids = Object.keys(CB).filter(c => +c.match(/^w(\d+)/)[1] <= top);
   const due = shuffle(ids.filter(c => S.cards[c] && S.cards[c].due <= today())), nw = ids.filter(c => !S.cards[c]);
   const q = due.concat(nw).slice(0, ROUND);
-  if (!q.length) return toast('Toate cartonașele sunt la zi ✨');
+  if (!q.length) return toast(t('cards_uptodate'));
   R = {kind:'cards', steps:q.map(id => ({t:'card', id})), s:0, ok:0, xp0:S.xp};
   openPlayer(); step();
 }
 function noHearts() {
   const s = Math.max(0, REGEN_MIN * 60 - (Date.now() - S.hts) / 1000);
-  sheet(`<div style="text-align:center;color:var(--red);margin:6px 0 10px">${ico('heart', 52, 'margin:0 auto')}</div><h3 style="text-align:center">Nu mai ai inimi</h3><div class="meta" style="text-align:center">Următoarea inimă în ${Math.floor(s / 3600)}h ${Math.floor(s % 3600 / 60)}m.<br>Sau câștigă-le acum: fiecare răspuns corect la repetare = +1 inimă.</div><button class="btn" data-act="review">Repetă greșelile</button><button class="btn plain" data-act="sheetclose">Mai târziu</button>`);
+  sheet(`<div style="text-align:center;color:var(--red);margin:6px 0 10px">${ico('heart', 52, 'margin:0 auto')}</div><h3 style="text-align:center">${t('no_hearts')}</h3><div class="meta" style="text-align:center">${t('no_hearts_desc', {h:Math.floor(s / 3600), m:Math.floor(s % 3600 / 60)})}</div><button class="btn" data-act="review">${t('review_mist')}</button><button class="btn plain" data-act="sheetclose">${t('later')}</button>`);
 }
-
 function bar() {
   const p = R.steps.length ? R.s / R.steps.length : 0;
-  const hearts = (R.kind === 'lesson' || R.kind === 'review') ? `<div class="hh">${ico('heart', 20)}${S.hearts}</div>` : R.kind === 'cards' ? `<div class="hh" style="color:var(--purple)">${ico('cards', 20)}</div>` : `<div class="hh" style="color:var(--yellow)">${ico('trophy', 20)}</div>`;
-  $('pbar').innerHTML = `<button class="x" data-act="close">${ico('x', 14)}</button><div class="prog"><i style="width:${p * 100}%"></i></div>${hearts}`;
+  const right = (R.kind === 'lesson' || R.kind === 'review') ? `<div class="hh">${ico('heart', 20)}${S.hearts}</div>` : R.kind === 'cards' ? `<div class="hh" style="color:var(--purple)">${ico('cards', 20)}</div>` : `<div class="hh" style="color:var(--yellow)">${ico('trophy', 20)}</div>`;
+  $('pbar').innerHTML = `<button class="x" data-act="close">${ico('x', 14)}</button><div class="prog"><i style="width:${p * 100}%"></i></div>${right}`;
 }
 function foot(html) { $('pfoot').innerHTML = html ? `<div class="pfoot">${html}</div>` : ''; }
 function step() {
   if (!R) return;
   bar();
-  const pin = $('pin'); $('pbody').scrollTop = 0;
+  $('pbody').scrollTop = 0;
   if (R.s >= R.steps.length) return finish();
   const st = R.steps[R.s];
   R.sel = null; R.checked = false;
   let h = '';
   if (st.t === 'theory') {
-    const l = W[R.w].lessons[R.i], k = R.steps.filter(x => x.t === 'theory').indexOf(st), n = R.steps.filter(x => x.t === 'theory').length;
-    h = `<div class="eyebrow">Teorie · ${k + 1}/${n}</div>${k === 0 ? `<div class="ph">${esc(l.t)}</div>` : '<div style="height:12px"></div>'}<div class="theory">${st.h}</div>`;
-    foot(`<button class="btn" data-act="nx">Continuă</button>`);
+    const l = W[R.w].lessons[R.i], ch = chunks(l.th);
+    h = `<div class="eyebrow">${t('theory', {a:st.k + 1, b:ch.length})}</div>${st.k === 0 ? `<div class="ph">${esc(l.t)}</div>` : '<div style="height:12px"></div>'}<div class="theory">${ch[st.k] || ''}</div>`;
+    foot(`<button class="btn" data-act="nx">${t('continue')}</button>`);
   } else if (st.t === 'video') {
-    const vs = VIDEOS[`${R.w}-${R.i}`];
-    h = `<div class="eyebrow">Video · opțional</div><div class="ph">Vrei să vezi și pe video?</div><div style="color:var(--label2);margin:-6px 0 18px;font-size:15px">Se deschide YouTube cu o căutare pe subiectul lecției. Alege un clip recent (2024–2026), de 5–15 minute, apoi revino aici.</div>` +
-      vs.map(([t, q]) => `<button class="vid" data-yt="${esc(q)}"><div class="play">${ico('play', 26)}</div><div><b>${esc(t)}</b><small>YouTube · „${esc(q)}”</small></div></button>`).join('');
-    foot(`<button class="btn" data-act="nx">Continuă la test</button>`);
+    const vs = VIDEOS[`${R.w}-${R.i}`] || [];
+    h = `<div class="eyebrow">${t('video_opt')}</div><div class="ph">${t('video_h')}</div><div style="color:var(--label2);margin:-6px 0 18px;font-size:15px">${t('video_desc')}</div>` +
+      vs.map(([ti, q]) => `<button class="vid" data-yt="${esc(q)}"><div class="play">${ico('play', 26)}</div><div><b>${esc(ti)}</b><small>YouTube · ${LANG === 'ru' ? '«' + esc(q) + '»' : LANG === 'en' ? '"' + esc(q) + '"' : '„' + esc(q) + '”'}</small></div></button>`).join('');
+    foot(`<button class="btn" data-act="nx">${t('continue_test')}</button>`);
   } else if (st.t === 'mist') {
     const l = W[R.w].lessons[R.i];
-    h = `<div class="eyebrow" style="color:var(--orange)">Atenție</div><div class="ph">Greșeala de începător</div><div class="warn"><div style="color:var(--orange);margin-bottom:8px">${ico('warn', 26)}</div><div class="theory" style="margin:0">${l.mist}</div></div><div class="note" style="text-align:center;margin-top:18px">Urmează testul · ${R.nq} întrebări</div>`;
-    foot(`<button class="btn" data-act="nx">Începe testul</button>`);
+    h = `<div class="eyebrow" style="color:var(--orange)">${t('attention')}</div><div class="ph">${t('beginner_mistake')}</div><div class="warn"><div style="color:var(--orange);margin-bottom:8px">${ico('warn', 26)}</div><div class="theory" style="margin:0">${l.mist}</div></div><div class="note" style="text-align:center;margin-top:18px">${t('next_test', {n:R.nq})}</div>`;
+    foot(`<button class="btn" data-act="nx">${t('start_test')}</button>`);
   } else if (st.t === 'intro') {
     const n = R.nq, fin = R.w === 'final';
-    h = `<div class="big"><div class="done-ic" style="background:var(--yellow);color:#6b4f00">${ico(fin ? 'grad' : 'trophy', 46)}</div><div class="h">${fin ? 'Examenul final' : 'Examenul săptămânii ' + R.w}</div><div class="s">${n} întrebări de tip scenariu · prag ${Math.ceil(PASS * n)}/${n}<br>La examen nu pierzi inimi, dar greșelile intră în repetare.${fin ? '' : '<br>Trecerea lui deblochează săptămâna următoare.'}</div></div>`;
-    foot(`<button class="btn" data-act="nx">Începe</button>`);
+    h = `<div class="big"><div class="done-ic" style="background:var(--yellow);color:#6b4f00">${ico(fin ? 'grad' : 'trophy', 46)}</div><div class="h">${fin ? t('final_exam') : t('exam_week_n', {n:R.w})}</div><div class="s">${t('exam_desc', {n, k:Math.ceil(PASS * n)})}${fin ? '' : t('exam_unlock')}</div></div>`;
+    foot(`<button class="btn" data-act="nx">${t('start')}</button>`);
   } else if (st.t === 'q') {
     const q = QB[st.id], qi = R.steps.slice(0, R.s + 1).filter(x => x.t === 'q').length;
-    const lab = R.kind === 'exam' ? 'Examen' : R.kind === 'review' ? 'Repetare' : 'Test';
-    h = `<div class="eyebrow">${lab} · ${qi}/${R.nq}</div><div class="q">${esc(q[0])}</div>` + q[1].map((o, j) => `<button class="opt" data-opt="${j}"><span class="k">${'ABCD'[j]}</span><span>${esc(o)}</span></button>`).join('');
-    foot(`<button class="btn" data-act="check" disabled id="chk">Verifică</button>`);
+    const lab = R.kind === 'exam' ? 'q_exam' : R.kind === 'review' ? 'q_review' : 'q_test';
+    h = `<div class="eyebrow">${t(lab, {a:qi, b:R.nq})}</div><div class="q">${esc(q[0])}</div>` + q[1].map((o, j) => `<button class="opt" data-opt="${j}"><span class="k">${'ABCD'[j]}</span><span>${esc(o)}</span></button>`).join('');
+    foot(`<button class="btn" data-act="check" disabled id="chk">${t('check')}</button>`);
   } else if (st.t === 'task') {
     const tid = st.tid, isP = tid.endsWith('p'), done = !!S.done[tid];
-    const title = isP ? W[+tid.match(/\d+/)[0]].project.t : 'Task practic';
-    h = `<div class="eyebrow" style="color:var(--green)">${isP ? 'Proiect de weekend' : 'Practică'} · ${taskLabel(tid)}</div><div class="ph">${esc(title)}</div><div class="theory">${taskHtml(tid)}</div>
-      <div class="sec" style="margin-left:2px">Caietul tău</div><textarea id="note" placeholder="Scrie aici rezultatul, observațiile, ce ai învățat… (se salvează automat)">${esc(S.notes[tid] || '')}</textarea>${done ? '<div class="note">✓ Ai bifat deja acest task.</div>' : ''}`;
-    foot(`<button class="btn green" data-act="tdone">Am făcut-o · +${isP ? XP.project : XP.task} XP</button><button class="btn plain" data-act="tlater">${done ? 'Închide' : 'Fac mai târziu'}</button>`);
+    h = `<div class="eyebrow" style="color:var(--green)">${isP ? t('weekend_project') : t('practice')} · ${taskLabel(tid)}</div><div class="ph">${esc(isP ? taskTitle(tid) : t('practical_task'))}</div><div class="theory">${taskHtml(tid)}</div>
+      <div class="sec" style="margin-left:2px">${t('your_notebook')}</div><textarea id="note" placeholder="${esc(t('note_ph'))}">${esc(S.notes[tid] || '')}</textarea>${done ? `<div class="note">${t('already_done')}</div>` : ''}`;
+    foot(`<button class="btn green" data-act="tdone">${t('did_it', {x:isP ? XP.project : XP.task})}</button><button class="btn plain" data-act="tlater">${done ? t('close') : t('do_later')}</button>`);
   } else if (st.t === 'card') {
-    const [f, b] = CB[st.id], k = R.s + 1;
-    h = `<div class="eyebrow" style="color:var(--purple)">Flashcard · ${k}/${R.steps.length}</div><div style="color:var(--label2);font-size:15px;margin:4px 0 14px">Spune răspunsul cu voce tare, apoi întoarce cartonașul.</div><div class="flash"><div class="fc" id="fc"><div class="f">${esc(f)}<small>Atinge pentru a întoarce</small></div><div class="b">${esc(b)}</div></div></div>`;
-    foot(`<button class="btn" style="background:var(--purple)" data-act="flip">Arată răspunsul</button>`);
+    const [f, b] = CB[st.id];
+    h = `<div class="eyebrow" style="color:var(--purple)">${t('flash_n', {a:R.s + 1, b:R.steps.length})}</div><div style="color:var(--label2);font-size:15px;margin:4px 0 14px">${t('flash_hint')}</div><div class="flash"><div class="fc" id="fc"><div class="f">${esc(f)}<small>${t('tap_flip')}</small></div><div class="b">${esc(b)}</div></div></div>`;
+    foot(`<button class="btn" style="background:var(--purple)" data-act="flip">${t('show_answer')}</button>`);
   }
-  pin.innerHTML = `<div class="fade">${h}</div>`;
+  $('pin').innerHTML = `<div class="fade">${h}</div>`;
   const ta = $('note'); if (ta) ta.addEventListener('input', () => { S.notes[st.tid] = ta.value; if (!ta.value) delete S.notes[st.tid]; save(); });
 }
 function pick(j) {
@@ -612,14 +748,14 @@ function check() {
   }
   save(); hap(ok ? 'ok' : 'err'); bar();
   const outH = R.kind === 'lesson' && !ok && S.hearts <= 0;
-  $('pfoot').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><div class="h">${ok ? ico('check', 26) + 'Corect!' : ico('x', 22) + 'Răspuns corect: ' + 'ABCD'[q[2]]}</div><div class="e">${esc(q[3])}</div>${outH ? `<div class="e" style="font-weight:600">Ai rămas fără inimi — lecția se oprește aici.</div><button class="btn red" data-act="outh">Repetă greșelile</button>` : `<button class="btn ${ok ? 'green' : 'red'}" data-act="nx">Continuă</button>`}</div>`;
+  $('pfoot').innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}"><div class="h">${ok ? ico('check', 26) + t('correct') : ico('x', 22) + t('correct_is', {k:'ABCD'[q[2]]})}</div><div class="e">${esc(q[3])}</div>${outH ? `<div class="e" style="font-weight:600">${t('out_hearts_stop')}</div><button class="btn red" data-act="outh">${t('review_mist')}</button>` : `<button class="btn ${ok ? 'green' : 'red'}" data-act="nx">${t('continue')}</button>`}</div>`;
 }
 function taskDone(later) {
   const tid = R.steps[R.s].tid;
   if (later) { if (!S.done[tid] && !S.pending.includes(tid)) S.pending.push(tid); }
   else { if (!S.done[tid]) { S.done[tid] = today(); addXp(tid.endsWith('p') ? XP.project : XP.task); } S.pending = S.pending.filter(x => x !== tid); hap('ok'); }
+  if (R.kind === 'project' && S.week === R.w && S.lesson === 5) S.lesson = 6;
   save();
-  if (R.kind === 'project' && S.week === R.w && S.lesson === 5) { S.lesson = 6; save(); }
   if (R.kind === 'task' || R.kind === 'project') { R.finished = true; R.later = later; return finish(); }
   R.s++; step();
 }
@@ -630,49 +766,50 @@ function cardAns(knew) {
 }
 function finish() {
   R.finished = true; bar();
-  const earned = S.xp - R.xp0; const ev = EV.splice(0);
-  let icon = ico('check', 52), color = 'var(--green)', h1 = 'Gata!', sub = '', tiles = [], btn = `<button class="btn" data-act="closeforce">Continuă</button>`;
+  const ev = [];
+  let icon = ico('check', 52), color = 'var(--green)', h1 = t('done'), sub = '', tiles = [], btn = `<button class="btn" data-act="closeforce">${t('continue')}</button>`;
   if (R.kind === 'lesson') {
-    addXp(XP.lesson); const e2 = EV.splice(0); ev.push(...e2);
+    addXp(XP.lesson);
     if (!R.replay && S.week === R.w && S.lesson === R.i) S.lesson++;
-    h1 = 'Lecție terminată'; sub = W[R.w].lessons[R.i].t;
-    tiles = [[`+${S.xp - R.xp0}`, 'XP'], [`${R.ok}/${R.nq}`, 'corecte'], [`${S.streak}`, 'zile la rând']];
+    h1 = t('lesson_done'); sub = W[R.w].lessons[R.i].t;
+    tiles = [[`+${S.xp - R.xp0}`, 'XP'], [`${R.ok}/${R.nq}`, t('correct_k')], [`${S.streak}`, t('streak_days')]];
   } else if (R.kind === 'exam') {
     const n = R.nq, need = Math.ceil(PASS * n), pass = R.ok >= need, k = String(R.w);
     if (!S.exam[k] || R.ok > S.exam[k][0]) S.exam[k] = [R.ok, n];
     if (pass) {
-      if (R.w === 'final') { if (S.week === NW + 1) { S.week = NW + 2; addXp(XP.finalPass); } h1 = 'Felicitări, ai terminat programul!'; sub = 'Ești pregătit pentru primul client stomatologic.'; icon = ico('grad', 52); color = 'var(--yellow)'; }
-      else { if (S.week === R.w && S.lesson === 6) { S.week++; S.lesson = 0; addXp(XP.examPass); } h1 = 'Examen trecut'; sub = S.week === NW + 1 ? 'Deblocat: Examenul final' : `Deblocat: Săptămâna ${S.week}`; icon = ico('trophy', 52); color = 'var(--yellow)'; }
+      if (R.w === 'final') { if (S.week === NW + 1) { S.week = NW + 2; addXp(XP.finalPass); } h1 = t('congrats_final'); sub = t('ready_client'); icon = ico('grad', 52); color = 'var(--yellow)'; }
+      else { if (S.week === R.w && S.lesson === 6) { S.week++; S.lesson = 0; addXp(XP.examPass); } h1 = t('exam_passed'); sub = S.week === NW + 1 ? t('unlocked_final') : t('unlocked_week', {n:S.week}); icon = ico('trophy', 52); color = 'var(--yellow)'; }
       hap('ok');
-    } else { h1 = 'Aproape'; sub = `Îți trebuie minimum ${need}/${n}. Greșelile au intrat în repetare — repetă-le și reia examenul.`; icon = ico('repeat', 46); color = 'var(--orange)'; btn = `<button class="btn" data-act="review">Repetă greșelile</button><button class="btn plain" data-act="closeforce">Închide</button>`; }
-    ev.push(...EV.splice(0));
-    tiles = [[`${R.ok}/${n}`, 'scor'], [`+${S.xp - R.xp0}`, 'XP'], [`${need}`, 'prag']];
+    } else { h1 = t('almost'); sub = t('need_min', {k:need, n}); icon = ico('repeat', 46); color = 'var(--orange)'; btn = `<button class="btn" data-act="review">${t('review_mist')}</button><button class="btn plain" data-act="closeforce">${t('close')}</button>`; }
+    tiles = [[`${R.ok}/${n}`, t('score')], [`+${S.xp - R.xp0}`, 'XP'], [`${need}`, t('threshold_k')]];
   } else if (R.kind === 'review') {
-    h1 = 'Repetare gata'; tiles = [[`${R.ok}/${R.nq}`, 'corecte'], [`${S.hearts}`, 'inimi'], [`${dueMist().length}`, 'rămase azi']];
+    h1 = t('review_done'); tiles = [[`${R.ok}/${R.nq}`, t('correct_k')], [`${S.hearts}`, t('hearts_k')], [`${dueMist().length}`, t('left_today')]];
   } else if (R.kind === 'cards') {
-    h1 = 'Rundă gata'; color = 'var(--purple)'; icon = ico('cards', 46);
-    tiles = [[`${R.ok}/${R.steps.length}`, 'știute'], [`+${earned}`, 'XP'], [`${Object.values(S.cards).filter(c => c.box >= 3).length}`, 'fixate']];
+    h1 = t('round_done'); color = 'var(--purple)'; icon = ico('cards', 46);
+    tiles = [[`${R.ok}/${R.steps.length}`, t('known_k')], [`+${S.xp - R.xp0}`, 'XP'], [`${Object.values(S.cards).filter(c => c.box >= 3).length}`, t('fixed_k')]];
   } else {
-    h1 = R.later ? 'Amânat' : 'Task bifat'; sub = R.later ? 'Îl găsești în tab-ul Repetă.' : ''; if (R.later) { icon = ico('list', 44); color = 'var(--label3)'; }
-    tiles = [[`+${S.xp - R.xp0}`, 'XP'], [`${S.dayXp}/${S.goal}`, 'azi'], [`${S.streak}`, 'zile la rând']];
-    if (R.kind === 'project') btn = `<button class="btn" data-act="closeforce">Spre examen</button>`;
+    h1 = R.later ? t('postponed_t') : t('task_done_t'); sub = R.later ? t('find_in_review') : ''; if (R.later) { icon = ico('list', 44); color = 'var(--label3)'; }
+    tiles = [[`+${S.xp - R.xp0}`, 'XP'], [`${S.dayXp}/${S.goal}`, t('today_k')], [`${S.streak}`, t('streak_days')]];
+    if (R.kind === 'project') btn = `<button class="btn" data-act="closeforce">${t('to_exam')}</button>`;
   }
+  ev.push(...EV.splice(0));
   save();
-  $('pin').innerHTML = `<div class="big fade" style="padding-top:40px"><div class="done-ic" style="background:${color}">${icon}</div><div class="h">${esc(h1)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}<div class="tiles">${tiles.map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div>${ev.map(e => `<div class="ev">${esc(e)}</div>`).join('')}</div>`;
+  $('pin').innerHTML = `<div class="big fade" style="padding-top:40px"><div class="done-ic" style="background:${color}">${icon}</div><div class="h">${esc(h1)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}<div class="tiles">${tiles.map(([v, k]) => `<div class="tile"><div class="v">${v}</div><div class="k">${k}</div></div>`).join('')}</div>${ev.map(e => `<div class="ev">${esc(evText(e))}</div>`).join('')}</div>`;
   foot(btn);
   $('pbar').querySelector('.prog i').style.width = '100%';
 }
 
 /* ================= Evenimente ================= */
 document.addEventListener('click', async e => {
-  const t = e.target;
-  const node = t.closest('[data-node]'); if (node) return nodeSheet(node.dataset.node);
-  const opt = t.closest('[data-opt]'); if (opt) return pick(+opt.dataset.opt);
-  const yt = t.closest('[data-yt]'); if (yt) { hap('light'); return openLink('https://www.youtube.com/results?search_query=' + encodeURIComponent(yt.dataset.yt)); }
-  const tk = t.closest('[data-task]'); if (tk) return startTask(tk.dataset.task);
-  const g = t.closest('[data-goal]'); if (g) { S.goal = +g.dataset.goal; save(); hap('light'); return render(false); }
-  if (t.closest('#fc')) { $('fc').classList.add('flip'); return showCardBtns(); }
-  const a = t.closest('[data-act]'); if (!a) return;
+  const el = e.target;
+  const lg = el.closest('[data-lang]'); if (lg) { const first = !S.lang; S.lang = lg.dataset.lang; setLang(S.lang); save(); hap('light'); closeSheet(); render(first); return; }
+  const node = el.closest('[data-node]'); if (node) return nodeSheet(node.dataset.node);
+  const opt = el.closest('[data-opt]'); if (opt) return pick(+opt.dataset.opt);
+  const yt = el.closest('[data-yt]'); if (yt) { hap('light'); return openLink('https://www.youtube.com/results?search_query=' + encodeURIComponent(yt.dataset.yt)); }
+  const tk = el.closest('[data-task]'); if (tk) return startTask(tk.dataset.task);
+  const g = el.closest('[data-goal]'); if (g) { S.goal = +g.dataset.goal; save(); hap('light'); return render(false); }
+  if (el.closest('#fc')) { $('fc').classList.add('flip'); return showCardBtns(); }
+  const a = el.closest('[data-act]'); if (!a) return;
   const act = a.dataset.act;
   if (act === 'next') { hap('medium'); const n = nextInfo();
     if (n.kind === 'lesson') return startLesson(n.w, n.i);
@@ -696,22 +833,26 @@ document.addEventListener('click', async e => {
   if (act === 'review') { closeSheet(); if (R) { R = null; $('player').classList.remove('on'); } return startReview(); }
   if (act === 'cards') return startCards();
   if (act === 'sheetclose') return closeSheet();
-  if (act === 'home') { hap('light'); try { tg.addToHomeScreen(); } catch (e) { toast('Folosește meniul ⋯ din colțul aplicației → Adaugă pe ecranul principal'); } return; }
-  if (act === 'caiet') { const txt = caietText(); return sheet(`<h3>Caietul de lucru</h3><div class="meta">${Object.keys(S.notes).length} notițe</div><textarea readonly style="min-height:280px;font-size:14px">${esc(txt)}</textarea><button class="btn mt" data-act="copy">Copiază tot textul</button><button class="btn plain" data-act="sheetclose">Închide</button>`); }
-  if (act === 'copy') { const ok = await copy(caietText()); hap(ok ? 'ok' : 'err'); return toast(ok ? 'Copiat — lipește-l în Notițe sau Google Docs' : 'Selectează textul manual și copiază-l'); }
-  if (act === 'reset') return sheet(`<h3>Resetezi tot progresul?</h3><div class="meta">XP, streak, lecții, greșeli, cartonașe și caietul se șterg definitiv.</div><button class="btn red" data-act="reset2">Șterge tot</button><button class="btn plain" data-act="sheetclose">Anulează</button>`);
-  if (act === 'reset2') { S = fresh(); save(); closeSheet(); toast('Progres resetat'); return render(true); }
+  if (act === 'home') { hap('light'); try { tg.addToHomeScreen(); } catch (e2) { toast(t('home_fallback')); } return; }
+  if (act === 'caiet') return sheet(`<h3>${t('notebook')}</h3><div class="meta">${t('notes_n', {n:Object.keys(S.notes).length})}</div><textarea readonly style="min-height:280px;font-size:14px">${esc(caietText())}</textarea><button class="btn mt" data-act="copy">${t('copy_all')}</button><button class="btn plain" data-act="sheetclose">${t('close')}</button>`);
+  if (act === 'copy') { const ok = await copy(caietText()); hap(ok ? 'ok' : 'err'); return toast(ok ? t('copied') : t('copy_fail')); }
+  if (act === 'reset') return sheet(`<h3>${t('reset_q')}</h3><div class="meta">${t('reset_desc')}</div><button class="btn red" data-act="reset2">${t('delete_all')}</button><button class="btn plain" data-act="sheetclose">${t('cancel')}</button>`);
+  if (act === 'reset2') { const l = S.lang; S = fresh(); S.lang = l; save(); closeSheet(); toast(t('reset_done')); return render(true); }
 });
-function showCardBtns() { hap('light'); foot(`<div class="two"><button class="btn gray" data-act="know0">Nu știam</button><button class="btn green" data-act="know1">Știam</button></div>`); }
+function showCardBtns() { hap('light'); foot(`<div class="two"><button class="btn gray" data-act="know0">${t('didnt_know')}</button><button class="btn green" data-act="know1">${t('knew')}</button></div>`); }
 
 /* ================= Start ================= */
 (async () => {
-  await load(); regen(); rollDay();
+  await load();
+  const tgLang = USER && USER.language_code ? USER.language_code.slice(0, 2) : (navigator.language || 'ro').slice(0, 2);
+  setLang(S.lang || (CONTENT[tgLang] ? tgLang : 'ro'));
+  regen(); rollDay();
   render(true);
+  if (!S.lang) langSheet(true);
   if (ver('8.0')) {
     try {
-      tg.onEvent('homeScreenAdded', () => { hap('ok'); toast('Adăugată pe ecranul principal ✓'); });
-      tg.checkHomeScreenStatus(st => { window.__homeSt = st; const el = $('homest'); if (el && st === 'added') el.textContent = 'Deja adăugată ✓'; });
+      tg.onEvent('homeScreenAdded', () => { hap('ok'); toast(t('home_added')); });
+      tg.checkHomeScreenStatus(st => { window.__homeSt = st; const el = $('homest'); if (el && st === 'added') el.textContent = t('home_done'); });
     } catch (e) {}
   }
   setInterval(() => { if (!R) { regen(); rollDay(); renderTabs(); } }, 60000);
